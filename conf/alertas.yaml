@@ -1,0 +1,51 @@
+# Alertas de operacion (R3.4). Se evaluan al final de cada corrida y quedan en control.alertas.
+# Localmente se escriben en el log y en resultados/alertas.csv; en Databricks el Job las enviaria
+# (notificaciones del Job / webhook a Slack / PagerDuty) segun el destinatario.
+
+destinatarios:
+  ingenieria_guardia: "Ingenieria de Datos de guardia (PagerDuty data-oncall + canal #pulso-alertas)"
+  finanzas: "Finanzas - cierre y reportes (correo finanzas-cierre + canal #finanzas-datos)"
+  dueno_fuente_mx: "Equipo Plataforma Transaccional MX (canal #mx-plataforma)"
+  operaciones_riesgo: "Operaciones de red y Riesgo (canal #operaciones-red)"
+
+alertas:
+  - id: CORRIDA_FALLIDA
+    severidad: critica
+    destinatario: ingenieria_guardia
+    descripcion: La corrida termino con error; gold no se actualizo (las fechas quedan en control.gold_pendiente).
+
+  - id: CORRIDA_BLOQUEADA_CALIDAD
+    severidad: critica
+    destinatario: ingenieria_guardia
+    descripcion: La cuarentena de una fuente supero el umbral de publicacion; gold no se publico.
+
+  - id: DIA_INCOMPLETO
+    severidad: alta
+    destinatario: [finanzas, dueno_fuente_mx]
+    descripcion: Un dia/pais se publico con informacion incompleta (registro de control que no cuadra).
+
+  - id: CIFRAS_PUBLICADAS_CAMBIARON
+    severidad: alta
+    destinatario: finanzas
+    descripcion: La corrida modifico cifras de fechas ya publicadas (correcciones tardias, p. ej. reversos).
+    umbral_trx: 1            # cambio minimo en efectivas o reversadas por dia/pais (o cualquier cambio de valor)
+
+  - id: CAIDA_VOLUMEN
+    severidad: media
+    destinatario: operaciones_riesgo
+    descripcion: Transacciones efectivas de un dia muy por debajo del promedio del mismo dia de la semana.
+    umbral_pct: 20           # caida minima frente al promedio
+    minimo_dias_referencia: 3
+
+  - id: CUARENTENA_ELEVADA
+    severidad: media
+    destinatario: ingenieria_guardia
+    descripcion: Cuarentena por encima de lo normal pero por debajo del umbral de bloqueo.
+    umbral_pct: 0.5
+
+  - id: DURACION_ANOMALA
+    severidad: baja
+    destinatario: ingenieria_guardia
+    descripcion: La corrida tardo mucho mas que la mediana de las corridas anteriores.
+    factor: 2.0
+    minimo_corridas: 3

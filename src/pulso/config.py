@@ -23,6 +23,7 @@ class Config:
     homologaciones: dict
     reglas: list
     umbrales: dict
+    conf_dir: str = str(CONF_DIR_DEFAULT)
 
     def landing(self, ola: str) -> str:
         """Ruta de la landing para una ola (en S3 real la plantilla puede ignorar la ola)."""
@@ -39,8 +40,8 @@ def _yaml(ruta: Path) -> dict:
 
 
 def cargar(entorno: Optional[str] = None, conf_dir: Optional[str] = None, **sobrescribir) -> Config:
-    """Lee la configuracion del entorno. `sobrescribir` acepta landing_raiz, storage_root, esquemas
-    y resultados_dir (p. ej. para pruebas en una carpeta temporal) sin editar archivos."""
+    """Lee la configuracion del entorno. `sobrescribir` acepta landing_raiz, storage_root, esquemas,
+    resultados_dir y umbrales (p. ej. para pruebas en una carpeta temporal) sin editar archivos."""
     entorno = entorno or os.environ.get("PULSO_ENV", "local")
     base = Path(conf_dir or os.environ.get("PULSO_CONF_DIR") or CONF_DIR_DEFAULT)
     env = _yaml(base / f"{entorno}.yaml")
@@ -57,5 +58,6 @@ def cargar(entorno: Optional[str] = None, conf_dir: Optional[str] = None, **sobr
         spark_conf=(env.get("spark") or {}).get("conf") or {},
         homologaciones=_yaml(base / "homologaciones.yaml"),
         reglas=calidad.get("reglas", []),
-        umbrales=calidad.get("umbrales", {}),
+        umbrales={**calidad.get("umbrales", {}), **s.get("umbrales", {})},
+        conf_dir=str(base),
     )

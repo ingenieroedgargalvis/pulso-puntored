@@ -113,8 +113,10 @@ def ingerir_fuente(spark: SparkSession, cat: Catalogo, nombre: str, ola: str, id
         cat.delta("bronze", fuente.tabla).delete(f"_archivo IN ({lista})")
     cat.escribir(df, "bronze", fuente.tabla, modo="append", particion=fuente.particion, merge_schema=True)
 
+    # Solo los archivos de esta llamada: en una carga completa varias olas comparten id_corrida.
     filas = {r["_archivo"]: r["count"] for r in
              cat.leer("bronze", fuente.tabla).where(F.col("_id_corrida") == id_corrida)
+             .where(F.col("_archivo").isin([a.relativa for a in nuevos]))
              .groupBy("_archivo").count().collect()}
     control = spark.createDataFrame(
         [(nombre, a.relativa, ola, a.tamano, a.modificado_ms, int(filas.get(a.relativa, 0)), id_corrida, ahora)

@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
-from pulso import bronze, config, exportar, gold, silver
+from pulso import alertas, bronze, config, exportar, gold, modelo, silver
 from pulso.spark import obtener_spark
 from pulso.tablas import Catalogo
 
@@ -80,6 +80,7 @@ class Bitacora:
         try:
             df = self.cat.spark.createDataFrame(self.filas, ESQUEMA_BITACORA)
             self.cat.escribir(df, "control", "bitacora_corridas", modo="append")
+            self.filas = []          # evita duplicar si se guarda mas de una vez en la corrida
         except Exception:
             log.exception("no se pudo guardar la bitacora de %s; filas: %s", self.id_corrida, self.filas)
 
@@ -108,51 +109,71 @@ def candado(cfg):
         os.remove(ruta)
 
 
-def verificar_umbrales(cat: Catalogo) -> list:
-    """Porcentaje de registros en cuarentena por fuente frente a lo que hay en bronze."""
+def verificar_umbrales(cat: Catalogo, id_corrida: str, leidas: dict) -> list:
+    """% de registros enviados a cuarentena EN ESTA CORRIDA frente a las filas de bronze leidas en ella."""
     umbral = float(cat.cfg.umbrales.get("cuarentena_max_pct", 100))
-    q = {r["fuente"]: r["count"] for r in cat.leer("control", "cuarentena").groupBy("fuente").count().collect()}
+    minimo = int(cat.cfg.umbrales.get("cuarentena_min_registros", 0))
+    q = {r["fuente"]: r["count"] for r in cat.leer("control", "cuarentena")
+         .where(F.col("id_corrida") == id_corrida).groupBy("fuente").count().collect()}
     hallazgos = []
     for fuente in ("co_transacciones_cdc", "mx_transacciones"):
-        total = cat.leer("bronze", fuente).count()
-        pct = 100.0 * q.get(fuente, 0) / total if total else 0.0
-        hallazgos.append((fuente, q.get(fuente, 0), total, round(pct, 3)))
-        if pct > umbral:
-            raise CorridaBloqueada(f"{fuente}: {pct:.2f}% en cuarentena supera el umbral de {umbral}%")
+        total, n = leidas.get(fuente, 0), q.get(fuente, 0)
+        pct = 100.0 * n / total if total else 0.0
+        hallazgos.append((fuente, n, total, round(pct, 3)))
+        if pct > umbral and n >= minimo:
+            raise CorridaBloqueada(f"{fuente}: {n} registros ({pct:.2f}%) en cuarentena superan el umbral "
+                                   f"de {umbral}% (minimo {minimo} registros)")
     return hallazgos
 
 
-def procesar_ola(cat: Catalogo, ola: str, exportar_resultados: bool = True) -> str:
-    id_corrida = f"{ola}-{_ahora():%Y%m%dT%H%M%S}"
-    bit = Bitacora(cat, id_corrida, ola)
+def procesar(cat: Catalogo, olas: list, exportar_resultados: bool = True, forzar_total: bool = False) -> str:
+    """Una corrida = ingesta de las olas indicadas + silver + gold. Normalmente una ola por corrida;
+    con varias olas es la 'carga completa' (todas en una sola corrida)."""
+    etiqueta = "+".join(olas)
+    id_corrida = f"{etiqueta}-{_ahora():%Y%m%dT%H%M%S}"
+    bit = Bitacora(cat, id_corrida, etiqueta)
     log.info("=== corrida %s ===", id_corrida)
     t0 = time.time()
-    cat.spark.catalog.clearCache()   # cada ola parte sin DataFrames cacheados de la anterior
+    cat.spark.catalog.clearCache()   # cada corrida parte sin DataFrames cacheados de la anterior
+    ev = alertas.Evaluador(cat, id_corrida)
     try:
-        for nombre in bronze.FUENTES:
-            with bit.paso("bronze", nombre) as info:
-                r = bronze.ingerir_fuente(cat.spark, cat, nombre, ola, id_corrida)
-                info.update(leidas=r["filas"], escritas=r["filas"],
-                            detalle=f"archivos nuevos={r['archivos_nuevos']} vistos={r['archivos_vistos']} "
-                                    f"modificados_ignorados={r['archivos_modificados']}")
+        for ola in olas:
+            for nombre in bronze.FUENTES:
+                with bit.paso("bronze", nombre) as info:
+                    r = bronze.ingerir_fuente(cat.spark, cat, nombre, ola, id_corrida)
+                    info.update(leidas=r["filas"], escritas=r["filas"],
+                                detalle=f"{ola}: archivos nuevos={r['archivos_nuevos']} vistos={r['archivos_vistos']} "
+                                        f"modificados_ignorados={r['archivos_modificados']}")
 
         with bit.paso("silver") as info:
-            res = silver.construir(cat, id_corrida, ola)
-            info.update(escritas=cat.leer("silver", "transacciones").count(),
-                        cuarentena=cat.leer("control", "cuarentena").count(),
-                        detalle=str(res.metricas))
+            res = silver.construir(cat, id_corrida, etiqueta, forzar_total=forzar_total)
+            info.update(leidas=sum(res.leidas.values()),
+                        escritas=sum(v for k, v in res.metricas.items() if k.endswith("_transacciones_recalculadas")),
+                        cuarentena=res.cuarentena,
+                        detalle=f"{'total' if res.reproceso_total else 'incremental'} {res.metricas}")
+        _bitacora_silver_por_fuente(cat, bit, id_corrida, res)
+        gold.registrar_pendientes(cat, res.fechas_afectadas, id_corrida)
         ahora = _ahora()
-        filas_q = [(id_corrida, ola, f, regla, sev, int(n), ahora) for f, regla, sev, n in res.conteos_calidad]
+        filas_q = [(id_corrida, etiqueta, f, regla, sev, int(n), ahora) for f, regla, sev, n in res.conteos_calidad]
         cat.escribir(cat.spark.createDataFrame(filas_q, ESQUEMA_CALIDAD), "control", "calidad_corridas", modo="append")
 
         with bit.paso("calidad_umbral") as info:
-            info["detalle"] = str(verificar_umbrales(cat))
+            info["detalle"] = str(verificar_umbrales(cat, id_corrida, res.leidas))
 
         with bit.paso("gold") as info:
-            filas = gold.construir(cat)
-            info.update(escritas=sum(filas.values()), detalle=str(filas))
+            # Incluye fechas que quedaron pendientes de corridas anteriores bloqueadas o fallidas.
+            fechas_gold = gold.pendientes(cat)
+            publicadas_antes = alertas.foto_publicada(cat, fechas_gold)
+            filas = gold.construir(cat, fechas_gold)
+            gold.limpiar_pendientes(cat)
+            info.update(escritas=filas.get("ventas_diarias_recalculadas"), detalle=str(filas))
+
+        with bit.paso("alertas") as info:
+            alertas.evaluar_corrida(ev, cat, fechas_gold, publicadas_antes, time.time() - t0, res.leidas)
+            info.update(escritas=ev.guardar(), detalle=", ".join(f[1] for f in ev.filas) or "sin alertas")
 
         if exportar_resultados:
+            bit.guardar()   # la bitacora de esta corrida tambien sale en el exporte
             with bit.paso("exportar") as info:
                 out = exportar.exportar(cat)
                 cal = (cat.leer("control", "calidad_corridas")
@@ -160,10 +181,32 @@ def procesar_ola(cat: Catalogo, ola: str, exportar_resultados: bool = True) -> s
                        .orderBy("id_corrida", "fuente", "regla").drop("id_corrida"))
                 out["calidad_por_corrida"] = exportar.a_csv(cal, f"{cat.cfg.resultados_dir}/calidad_por_corrida.csv")
                 info.update(escritas=sum(out.values()), detalle=str(out))
+    except CorridaBloqueada as e:
+        ev.disparar("CORRIDA_BLOQUEADA_CALIDAD", str(e))
+        ev.guardar()
+        raise
+    except Exception as e:
+        ev.disparar("CORRIDA_FALLIDA", f"{type(e).__name__}: {str(e)[:500]}")
+        try:
+            ev.guardar()
+        except Exception:
+            log.exception("no se pudieron guardar las alertas")
+        raise
     finally:
         bit.guardar()
     log.info("=== corrida %s terminada en %.1f s ===", id_corrida, time.time() - t0)
     return id_corrida
+
+
+def _bitacora_silver_por_fuente(cat: Catalogo, bit: "Bitacora", id_corrida: str, res) -> None:
+    """R3.4: filas leidas, escritas y en cuarentena por fuente en silver (ademas del total del paso)."""
+    q = {r.fuente: r["count"] for r in cat.leer("control", "cuarentena")
+         .where(F.col("id_corrida") == id_corrida).groupBy("fuente").count().collect()}
+    escritas = {"co_transacciones_cdc": res.metricas.get("co_transacciones_recalculadas"),
+                "mx_transacciones": res.metricas.get("mx_transacciones_recalculadas")}
+    for fuente, leidas in res.leidas.items():
+        bit.registrar("silver_fuente", fuente, leidas, escritas.get(fuente), q.get(fuente, 0),
+                      detalle="escritas = transacciones recalculadas" if fuente in escritas else "snapshots CRM")
 
 
 def olas_disponibles(cat: Catalogo) -> list:
@@ -174,11 +217,31 @@ def olas_disponibles(cat: Catalogo) -> list:
                   if s.isDirectory() and s.getPath().getName().startswith("ola_"))
 
 
+def ejecutar(cfg, olas=None, carga_completa=False, exportar_resultados=True, forzar_total=False, spark=None) -> list:
+    """Punto de entrada programatico (lo usan main y las pruebas). Devuelve los id_corrida ejecutados.
+    - olas=None: todas las olas de la landing, en orden.
+    - carga_completa: todas las olas indicadas en UNA corrida (para comparar contra el incremental)."""
+    with candado(cfg):
+        spark = spark or obtener_spark(cfg)
+        cat = Catalogo(spark, cfg)
+        cat.preparar()
+        modelo.crear_vistas(cat)
+        olas = olas or olas_disponibles(cat)
+        log.info("entorno=%s olas=%s carga_completa=%s", cfg.entorno, olas, carga_completa)
+        if carga_completa:
+            return [procesar(cat, olas, exportar_resultados, forzar_total)]
+        return [procesar(cat, [o], exportar_resultados, forzar_total) for o in olas]
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="Pipeline Pulso: procesa olas de la landing.")
     g = p.add_mutually_exclusive_group(required=True)
-    g.add_argument("--ola", action="append", help="ola a procesar (repetible, se procesan en el orden dado)")
-    g.add_argument("--todas", action="store_true", help="todas las olas de la landing, en orden")
+    g.add_argument("--ola", action="append", help="ola a procesar (repetible, una corrida por ola, en el orden dado)")
+    g.add_argument("--todas", action="store_true", help="todas las olas de la landing, una corrida por ola, en orden")
+    p.add_argument("--carga-completa", action="store_true",
+                   help="procesar las olas indicadas (o todas) en UNA sola corrida")
+    p.add_argument("--reproceso-total", action="store_true",
+                   help="reconstruir silver y gold desde bronze en vez de aplicar solo lo nuevo")
     p.add_argument("--entorno", default=None, help="local | databricks (por defecto PULSO_ENV o local)")
     p.add_argument("--sin-exportar", action="store_true", help="no escribir CSV en resultados/")
     a = p.parse_args(argv)
@@ -187,14 +250,7 @@ def main(argv=None) -> int:
                         stream=sys.stdout)
     cfg = config.cargar(a.entorno)
     try:
-        with candado(cfg):
-            spark = obtener_spark(cfg)
-            cat = Catalogo(spark, cfg)
-            cat.preparar()
-            olas = a.ola or olas_disponibles(cat)
-            log.info("entorno=%s olas=%s", cfg.entorno, olas)
-            for ola in olas:
-                procesar_ola(cat, ola, exportar_resultados=not a.sin_exportar)
+        ejecutar(cfg, a.ola, a.carga_completa, not a.sin_exportar, a.reproceso_total)
     except CorridaBloqueada as e:
         log.error("CORRIDA BLOQUEADA: %s", e)
         return 2

@@ -8,7 +8,7 @@ Placeholders disponibles: {bronze} {silver} {gold} {control}.
 import argparse
 import sys
 
-from pulso import config
+from pulso import config, modelo
 from pulso.spark import obtener_spark
 from pulso.tablas import Catalogo
 
@@ -24,6 +24,7 @@ def main():
     cfg = config.cargar(a.entorno)
     cat = Catalogo(obtener_spark(cfg), cfg)
     cat.preparar()
+    modelo.crear_vistas(cat)
     for t in textos:
         for sentencia in [s for s in t.split(";") if s.strip()]:
             print(f"\n>>> {sentencia.strip()[:200]}")

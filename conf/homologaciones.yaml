@@ -9,6 +9,10 @@ moneda:
   CO: COP
   MX: MXN
 
+paises:
+  CO: Colombia
+  MX: Mexico
+
 # Estado origen (mayusculas, sin espacios) -> estado homologado.
 # REVERSADA (CO) y CANCELADA (MX) significan lo mismo: anulan la trx en su fecha de negocio original.
 estados:

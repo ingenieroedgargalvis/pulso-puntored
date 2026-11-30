@@ -130,5 +130,8 @@ reglas:
 
 # Umbrales de publicacion: si la cuarentena de una fuente supera el umbral en una corrida,
 # la corrida falla antes de escribir gold (algo cambio en el origen y hay que mirarlo).
+# Bloquea solo si se cumplen ambas: % sobre lo leido en la corrida Y un minimo de registros
+# (en lotes pequenos un solo registro malo dispara el %, y eso no justifica detener la publicacion).
 umbrales:
   cuarentena_max_pct: 2.0
+  cuarentena_min_registros: 20

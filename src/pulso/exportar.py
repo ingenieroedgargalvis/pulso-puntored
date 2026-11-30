@@ -5,7 +5,7 @@ import os
 from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
-from pulso import gold
+from pulso import gold, scd2
 from pulso.tablas import Catalogo
 
 log = logging.getLogger(__name__)
@@ -38,5 +38,25 @@ def exportar(cat: Catalogo) -> dict:
                                      f"{base}/completitud_carga.csv")
     for q in gold.CONSULTAS:
         out[q] = a_csv(gold.sql(cat, q), f"{base}/consultas_sql/{q}.csv")
+
+    # SCD2 (R3.1): resumen exigido + diagnostico de versiones falsas evitadas por la normalizacion.
+    dim = cat.leer("gold", "dim_comercio")
+    res = scd2.resumen(dim)
+    out["scd2_resumen"] = a_csv(res, f"{base}/scd2_resumen.csv")
+    r = res.collect()[0]
+    ingenuas = scd2.versiones_ingenuas(cat.leer("bronze", "crm_comercios"))
+    diag = cat.spark.createDataFrame(
+        [(int(r.comercios), int(r.versiones_totales), int(ingenuas), int(ingenuas) - int(r.versiones_totales))],
+        "comercios long, versiones_con_normalizacion long, versiones_comparando_valores_crudos long, "
+        "versiones_falsas_evitadas long")
+    out["scd2_diagnostico"] = a_csv(diag, f"{base}/scd2_diagnostico.csv")
+
+    # Observabilidad (R3.4)
+    if cat.existe("control", "bitacora_corridas"):
+        bit = cat.leer("control", "bitacora_corridas").orderBy("inicio", "paso", "fuente")
+        out["bitacora_corridas"] = a_csv(bit, f"{base}/bitacora_corridas.csv")
+    if cat.existe("control", "alertas"):
+        out["alertas"] = a_csv(cat.leer("control", "alertas").orderBy("registrado_en", "alerta"),
+                               f"{base}/alertas.csv")
     log.info("exportes: %s", out)
     return out

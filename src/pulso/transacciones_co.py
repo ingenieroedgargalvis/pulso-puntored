@@ -69,10 +69,23 @@ def eventos(bronze: DataFrame) -> DataFrame:
     )
 
 
-def estado_vigente(ev: DataFrame) -> DataFrame:
-    """Una fila por trx_id con el ultimo estado conocido (por lsn) y la bandera eliminada."""
-    cambios = (ev.where(~F.col("es_tombstone") & F.col("lsn").isNotNull())
-                 .dropDuplicates(["trx_id", "lsn"]))
+COLUMNAS_EVENTO = ["trx_id", "lsn", "op", "kafka_ts", "particion_kafka", "offset_kafka", "after",
+                   "_hash_linea", "_archivo", "_fecha_carga", "_ola"]
+
+
+def eventos_unicos(ev: DataFrame) -> DataFrame:
+    """Cambios reales: sin tombstones y una fila por (trx_id, lsn). Entre duplicados de entrega se queda
+    la copia que llego primero (fecha de carga, archivo): asi el resultado no depende de en que corrida
+    se procese cada archivo."""
+    w = Window.partitionBy("trx_id", "lsn").orderBy("_fecha_carga", "_archivo", "_hash_linea")
+    return (ev.where(~F.col("es_tombstone") & F.col("lsn").isNotNull())
+              .withColumn("_rn", F.row_number().over(w)).where("_rn = 1")
+              .select(*COLUMNAS_EVENTO))
+
+
+def estado_vigente(cambios: DataFrame) -> DataFrame:
+    """Una fila por trx_id con el ultimo estado conocido (por lsn) y la bandera eliminada.
+    `cambios` = eventos unicos (eventos_unicos o silver.co_eventos) de las transacciones a recalcular."""
     por_lsn = Window.partitionBy("trx_id").orderBy(F.col("lsn").desc())
     ultimo = (cambios.withColumn("_rn", F.row_number().over(por_lsn)).where("_rn = 1")
               .select("trx_id", F.col("op").alias("op_ultimo"), F.col("lsn").alias("lsn_ultimo"),

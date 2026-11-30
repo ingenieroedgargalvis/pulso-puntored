@@ -94,19 +94,17 @@ for k, h in hist.items():
             dentro[f1 < b["actualizado_en"][:10] <= f2] += 1
 print("cuando actualizado_en cambia, cae entre los dos snapshots:", dict(dentro))
 # version de un comercio con cambios reales
-ej = next((k for k, h in hist.items() if len({nt(r["segmento"]) for _, r in h}) > 1), None)
-if ej:
-    print("ejemplo historia comercio", ej)
-    for fch, r in hist[ej]:
-        print("  ", fch, {c: r[c] for c in ("segmento", "ciudad", "estado", "plan_comision", "documento_tributario", "fecha_afiliacion", "actualizado_en")})
+# Confidencialidad: no se imprimen filas del paquete, solo conteos y patrones.
+con_cambio_segmento = sum(1 for h in hist.values() if len({nt(r["segmento"]) for _, r in h}) > 1)
+print("comercios con al menos un cambio de segmento:", con_cambio_segmento)
 
 # comercios que aparecen en transacciones antes que en el CRM
 first_seen = {k: h[0][0] for k, h in hist.items()}
 print("\ncomercios nuevos por snapshot (primera aparicion):", sorted(Counter(first_seen.values()).items()))
 
 # ------------------------------------------------------------ MX: duplicados en mismo archivo
-print("\n=== MX: duplicados de ID_OPERACION dentro del archivo (no identicos) ===")
-cnt = 0
+print("\n=== MX: duplicados de ID_OPERACION dentro del archivo (no identicos): que columnas difieren ===")
+difieren = Counter()
 for ola in OLAS:
     for f in files(ola, "mx/plataforma_transacciones", ".csv"):
         lines = open(f, encoding="utf-8-sig").read().splitlines()
@@ -115,9 +113,9 @@ for ola in OLAS:
         for r in rows:
             g[r["ID_OPERACION"]].append(r)
         for k, v in g.items():
-            if len(v) > 1 and len({tuple(r.values()) for r in v}) > 1 and cnt < 8:
-                cnt += 1
-                print(os.path.basename(f), [(r["ID_COMERCIO"], r["CANAL"], r["MONTO"], r["ESTATUS"]) for r in v])
+            if len(v) > 1 and len({tuple(r.values()) for r in v}) > 1:
+                difieren[tuple(c for c in v[0] if len({x[c] for x in v}) > 1)] += 1
+print(dict(difieren))
 print("\n=== MX: MONTO nulo ===")
 nul = Counter()
 mx_ids = Counter()
