@@ -1,7 +1,8 @@
 """Perfilado exploratorio de la landing (Fase 1).
 
 Solo biblioteca estandar para que corra rapido en cualquier entorno:
-    python scripts/perfilado.py <landing_root> > docs/detallado/perfilado_salida.txt
+    python scripts/perfilado.py <landing_root> [archivo_salida]
+    python scripts/perfilado.py dataset_pulso_ESENCIAL-2026 docs/detallado/perfilado_salida.txt
 
 No es parte del pipeline: su objetivo es medir problemas de calidad antes de construir.
 """
@@ -14,12 +15,23 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 
-sys.stdout.reconfigure(encoding="utf-8")
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "dataset_pulso_ESENCIAL-2026"
+OUT = sys.argv[2] if len(sys.argv) > 2 else None
+if OUT:
+    os.makedirs(os.path.dirname(OUT) or ".", exist_ok=True)
+    sys.stdout = open(OUT, "w", encoding="utf-8", buffering=1)
+else:
+    sys.stdout.reconfigure(encoding="utf-8")
+
+
+def progreso(msg):
+    sys.stderr.write(f"[perfilado] {msg}\n")
+    sys.stderr.flush()
 OLAS = sorted(d for d in os.listdir(ROOT) if d.startswith("ola_"))
 
 
 def h(t):
+    progreso(t)
     print(f"\n{'=' * 80}\n{t}\n{'=' * 80}")
 
 
@@ -259,7 +271,7 @@ for a in A:
         try:
             datetime.strptime(s, "%Y%m%d%H%M%S")
             ft_fmt["int yyyyMMddHHmmss valido"] += 1
-        except ValueError:
+        except Exception:
             ft_fmt["int 14 invalido"] += 1
             ft_bad.append(v)
     else:
@@ -349,6 +361,7 @@ for e in ev:
     k = e["key"]["trx_id"] if e.get("key") else None
     parts[k].add(e["partition"])
 print("trx en mas de una particion:", sum(1 for v in parts.values() if len(v) > 1))
+progreso("detalle adicional CO")
 print("\n-- detalle adicional CO --")
 print("comercios CO sin CRM (todos):", sorted({a["comercio_id"] for a in A} - {int(x) for x in crm_ids["CO"]}))
 print("eventos de comercios 9999xxxx:", Counter((a["comercio_id"], a["producto_cod"]) for a in A if str(a["comercio_id"]).startswith("9999")))
@@ -437,6 +450,14 @@ print("archivos por fecha_carga:", sorted(Counter(e["_carga"] for e in ev).items
 
 # ---------------------------------------------------------------- MEXICO
 h("MEXICO")
+def pfh(s):
+    try:
+        return datetime.strptime(s or "", "%d/%m/%Y %H:%M:%S")
+    except ValueError:
+        return None
+
+
+MX_COLS = ["ID_OPERACION", "FOLIO", "ID_COMERCIO", "SKU", "CANAL", "MONTO", "COMISION", "ESTATUS", "FECHA_HORA", "FECHA_ACT", "REFERENCIA"]
 mx = []
 for ola in OLAS:
     for f in files(ola, "mx/plataforma_transacciones", ".csv"):
@@ -458,17 +479,25 @@ for ola in OLAS:
         trl = [l for l in body if l.startswith("TRL")]
         data = [l for l in body if not l.startswith("TRL")]
         rows = list(csv.DictReader([header] + data, delimiter=";"))
+        extra = corta = 0
         for r in rows:
             if None in r:
-                flags.append("FILA CON COLUMNAS EXTRA")
+                extra += 1
                 r.pop(None)
             for k in list(r):
                 if r[k] is None:
+                    corta += 1
                     r[k] = ""
+            for k in MX_COLS:
+                r.setdefault(k, "")
+        if extra:
+            flags.append(f"filas_con_columnas_extra={extra}")
+        if corta:
+            flags.append(f"campos_faltantes={corta}")
         suma = sum((dec(r["MONTO"]) or Decimal(0)) for r in rows)
         t = trl[-1].split(";") if trl else None
         estado_trl = "SIN TRL"
-        if t and not re.fullmatch(r"\d+", t[1].strip()):
+        if t and (len(t) < 3 or not re.fullmatch(r"\d+", t[1].strip())):
             estado_trl = f"TRL ilegible {t}"
             t = None
         if t:
@@ -476,7 +505,7 @@ for ola in OLAS:
             ok_s = dec(t[2]) == suma
             estado_trl = "OK" if ok_c and ok_s else f"DIFF conteo {t[1]} vs {len(rows)} suma {t[2]} vs {suma}"
         dias_op = Counter((r["FECHA_HORA"] or "")[:10] for r in rows)
-        if header.split(";") != ["ID_OPERACION", "FOLIO", "ID_COMERCIO", "SKU", "CANAL", "MONTO", "COMISION", "ESTATUS", "FECHA_HORA", "FECHA_ACT", "REFERENCIA"]:
+        if header.split(";") != MX_COLS:
             flags.append(f"HEADER={header}")
         if trl and not lines[-1].startswith("TRL"):
             flags.append("TRL no es ultima linea")
@@ -547,7 +576,7 @@ fh_change = 0
 other_change = Counter()
 for k, v in ops.items():
     if len(v) > 1:
-        v = sorted(v, key=lambda x: (x["_carga"], datetime.strptime(x["FECHA_ACT"], "%d/%m/%Y %H:%M:%S") if re.fullmatch(r"\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}", x["FECHA_ACT"]) else datetime.min))
+        v = sorted(v, key=lambda x: (x["_carga"], pfh(x["FECHA_ACT"]) or datetime.min))
         trans[" > ".join(x["ESTATUS"] for x in v)] += 1
         if len({x["FECHA_HORA"] for x in v}) > 1:
             fh_change += 1
@@ -569,6 +598,7 @@ dias = Counter(r["FECHA_HORA"][6:10] + r["FECHA_HORA"][3:5] + r["FECHA_HORA"][0:
 print("filas por dia FECHA_HORA:", sorted(dias.items()))
 print("referencias/PII ejemplo largo:", Counter(len(r["REFERENCIA"] or "") for r in mx).most_common(5))
 
+progreso("detalle adicional MX")
 print("\n-- detalle adicional MX --")
 print("comercios MX sin CRM (todos):", sorted(mx_com - crm_ids["MX"], key=lambda x: int(x) if x else -1))
 print("filas de comercios MX sin CRM:", pct(sum(1 for r in mx if mx_id(r["ID_COMERCIO"]) not in crm_ids["MX"]), M))
@@ -583,8 +613,9 @@ print("archivos repetidos por dia de operacion:", Counter(
     (re.search(r"trx_mx_(\d{8})", f).group(1)) for ola in OLAS for f in files(ola, "mx/plataforma_transacciones", ".csv")).most_common(3))
 print("ESTATUS final (ultima aparicion por carga):", Counter(sorted(v, key=lambda x: x["_carga"])[-1]["ESTATUS"] for v in ops.values()))
 print("FECHA_HORA vs archivo (fila fuera del dia del archivo):", sum(1 for r in mx if r["FECHA_HORA"][6:10] + r["FECHA_HORA"][3:5] + r["FECHA_HORA"][0:2] != re.search(r"trx_mx_(\d{8})", r["_file"]).group(1)))
-print("FECHA_ACT < FECHA_HORA:", sum(1 for r in mx if re.fullmatch(r"\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}", r["FECHA_ACT"] or "") and re.fullmatch(r"\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}", r["FECHA_HORA"] or "") and datetime.strptime(r["FECHA_ACT"], "%d/%m/%Y %H:%M:%S") < datetime.strptime(r["FECHA_HORA"], "%d/%m/%Y %H:%M:%S")))
+print("FECHA_ACT < FECHA_HORA:", sum(1 for r in mx if pfh(r["FECHA_ACT"]) and pfh(r["FECHA_HORA"]) and pfh(r["FECHA_ACT"]) < pfh(r["FECHA_HORA"])))
 print("CANCELADA: dias entre FECHA_HORA y FECHA_ACT:", Counter(
-    (datetime.strptime(r["FECHA_ACT"], "%d/%m/%Y %H:%M:%S").date() - datetime.strptime(r["FECHA_HORA"], "%d/%m/%Y %H:%M:%S").date()).days
-    for r in mx if r["ESTATUS"] == "CANCELADA" and re.fullmatch(r"\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}", r["FECHA_ACT"] or "") and re.fullmatch(r"\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}", r["FECHA_HORA"] or "")).most_common(10))
+    (pfh(r["FECHA_ACT"]).date() - pfh(r["FECHA_HORA"]).date()).days
+    for r in mx if r["ESTATUS"] == "CANCELADA" and pfh(r["FECHA_ACT"]) and pfh(r["FECHA_HORA"])).most_common(10))
 print("FIN PERFILADO")
+progreso("FIN")
