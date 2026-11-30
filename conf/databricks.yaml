@@ -1,9 +1,21 @@
+# Databricks sobre AWS. Mismo codigo, distinta configuracion.
 entorno: databricks
-landing_root: s3://ptr-datalake-landing-prd   # ajustar al bucket real de la cuenta de prueba
-storage:
-  formato: delta
-  bronze: ptr_bronze
-  silver: ptr_silver
-  gold: ptr_gold
-  control: ptr_control
-resultados_dir: /Volumes/ptr_gold/default/resultados
+
+landing:
+  raiz: s3://ptr-datalake-landing-prd          # ajustar al bucket de la cuenta de prueba
+  plantilla: "{raiz}/{ola}/landing"            # en produccion seria "{raiz}" (una sola landing)
+
+storage_root: null                              # tablas administradas por Unity Catalog
+esquemas:                                       # un catalogo por capa (regla de la casa)
+  bronze: ptr_bronze.pulso
+  silver: ptr_silver.pulso
+  gold: ptr_gold.pulso
+  control: ptr_control.pulso
+
+resultados_dir: /Volumes/ptr_gold/pulso/resultados
+
+spark:
+  master: null                                  # la sesion la entrega el cluster/job
+  conf:
+    spark.sql.session.timeZone: "UTC"
+    spark.sql.legacy.timeParserPolicy: "CORRECTED"

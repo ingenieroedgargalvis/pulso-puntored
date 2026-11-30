@@ -1,0 +1,7 @@
+pais,posicion,fecha_negocio,dia_semana,trx,trx_efectivas,promedio_mismo_dia_semana,variacion_pct,carga_incompleta
+CO,1,2026-07-07,Tuesday,997,869,1292.13,-0.2284,False
+CO,2,2026-06-10,Wednesday,1090,954,1303.25,-0.1636,False
+CO,3,2026-06-23,Tuesday,1119,968,1276.88,-0.1236,False
+MX,1,2026-07-22,Wednesday,567,505,830.75,-0.3175,True
+MX,2,2026-06-25,Thursday,745,653,867.5,-0.1412,False
+MX,3,2026-06-11,Thursday,754,670,866.38,-0.1297,False

@@ -1,0 +1,21 @@
+pais,posicion,comercio_id,nombre_comercial,segmento,ciudad,trx_efectivas,valor_efectivo_local,ingreso_comision_local
+CO,1,10000005,Supermercados Los Alpes 71,Supermercado,Medellin,1606,284987800.00,2398215.00
+CO,2,10000003,Supermercados El Triunfo 96,Supermercado,Bogota D.C.,1634,266810600.00,2119273.00
+CO,3,10000002,Supermercados El Buen Precio,Supermercado,Barranquilla,1704,256448000.00,1984870.50
+CO,4,10000001,Supermercados El Recreo 63,Supermercado,Cartagena,1657,266377900.00,1934123.00
+CO,5,10000962,Drogueria Don Pedro 95,Drogueria,Bogota D.C.,597,94808900.00,791397.50
+CO,6,10000004,Supermercados El Porvenir 91,Supermercado,Cali,616,96922100.00,753597.00
+CO,7,10001030,Tienda de barrio El Sol 47,Tienda de barrio,Bogota D.C.,253,45719000.00,369604.50
+CO,8,10000578,Minimercado San Rafael,Drogueria,Manizales,180,30593700.00,350575.50
+CO,9,10000893,Tienda de barrio La Esperanza,Tienda de barrio,Bogota D.C.,235,33237200.00,267594.50
+CO,10,10000310,Tienda de barrio Don Pedro,Tienda de barrio,Cali,203,28771100.00,258713.50
+MX,1,4002,Supermercados La Esquina 73,Supermercado,Merida,1635,605996.00,12117.51
+MX,2,4003,Supermercados El Porvenir 87,Supermercado,Tijuana,1623,550337.00,11900.50
+MX,3,4001,Supermercados Villa Maria,Supermercado,Toluca,1575,561994.00,11720.71
+MX,4,4626,Papeleria Villa Maria,Papeleria,Queretaro,177,61769.00,1287.73
+MX,5,4260,Abarrotes San Rafael,Abarrotes,Monterrey,148,55924.00,1075.68
+MX,6,4239,Papeleria La Victoria 42,Papeleria,Ciudad de Mexico,161,50778.00,1072.88
+MX,7,4794,Farmacia San Jose,Farmacia,Ciudad de Mexico,149,49288.50,1015.50
+MX,8,4537,Abarrotes Los Alpes,Abarrotes,Ciudad de Mexico,131,49528.50,988.68
+MX,9,4272,Tienda de conveniencia El Ahorro,Tienda de conveniencia,Ciudad de Mexico,130,57065.50,983.43
+MX,10,4470,Tienda de conveniencia San Jose,Tienda de conveniencia,Leon,122,41768.50,924.47

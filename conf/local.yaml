@@ -1,9 +1,29 @@
+# Entorno local (Docker). Lo unico que cambia frente a Databricks es este archivo.
 entorno: local
-landing_root: /work/dataset_pulso_ESENCIAL-2026   # en Databricks: s3://ptr-datalake-landing-prd
-storage:
-  formato: delta
-  bronze: /work/data/bronze     # en Databricks: catalogo ptr_bronze
-  silver: /work/data/silver     # en Databricks: catalogo ptr_silver
-  gold: /work/data/gold         # en Databricks: catalogo ptr_gold
-  control: /work/data/control   # bitacora, cuarentena, archivos procesados
+
+# Landing zone. Localmente cada ola es una carpeta que simula la llegada de archivos en el tiempo.
+# En S3 la landing es una sola; ola solo seria una etiqueta de corrida.
+landing:
+  raiz: /work/dataset_pulso_ESENCIAL-2026
+  plantilla: "{raiz}/{ola}/landing"
+
+# Tablas Delta. Local: tablas externas en storage_root registradas en un catalogo en memoria
+# por sesion. Databricks: tablas administradas en Unity Catalog (storage_root: null).
+storage_root: /work/data
+esquemas:
+  bronze: bronze
+  silver: silver
+  gold: gold
+  control: control
+
 resultados_dir: /work/resultados
+
+spark:
+  master: "local[*]"
+  conf:
+    spark.sql.shuffle.partitions: "8"
+    spark.databricks.delta.snapshotPartitions: "2"
+    spark.sql.session.timeZone: "UTC"
+    spark.ui.enabled: "false"
+    spark.driver.memory: "3g"
+    spark.sql.legacy.timeParserPolicy: "CORRECTED"

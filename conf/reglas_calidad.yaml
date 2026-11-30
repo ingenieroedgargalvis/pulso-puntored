@@ -1,0 +1,134 @@
+# Reglas de calidad: unico lugar donde se declaran (R2.3).
+#
+# Cada regla es una condicion SQL que es VERDADERA cuando el registro INCUMPLE la regla,
+# evaluada sobre el DataFrame de una etapa del pipeline.
+#
+# severidad:
+#   cuarentena -> el registro sale del flujo y va a control.cuarentena con el motivo.
+#   advierte   -> el registro sigue; se cuenta y se reporta. Con efecto excluir_oficial
+#                 el registro queda en silver pero no entra a las cifras oficiales de gold.
+#              Con efecto dia_incompleto el dia/pais queda marcado en gold.completitud_carga.
+#   bloquea    -> ver 'umbrales': la corrida falla antes de publicar gold.
+#
+# Etapas y columnas disponibles: ver src/pulso/calidad.py (docstring).
+
+reglas:
+  # ---------------------------------------------------------------- transacciones (CO + MX conformadas)
+  - id: TRX_FECHA_INVALIDA
+    etapa: transacciones
+    descripcion: Fecha/hora de la transaccion no interpretable
+    condicion: "fecha_negocio IS NULL"
+    severidad: cuarentena
+
+  - id: TRX_MONTO_NULO
+    etapa: transacciones
+    descripcion: Monto nulo o no interpretable
+    condicion: "valor IS NULL"
+    severidad: cuarentena
+
+  - id: TRX_ESTADO_DESCONOCIDO
+    etapa: transacciones
+    descripcion: Estado fuera del diccionario de homologacion
+    condicion: "estado IS NULL"
+    severidad: cuarentena
+
+  - id: TRX_PRODUCTO_DESCONOCIDO
+    etapa: transacciones
+    descripcion: Producto/SKU sin correspondencia vigente en el catalogo (excepto productos de prueba)
+    condicion: "NOT producto_en_catalogo AND NOT es_prueba"
+    severidad: cuarentena
+
+  - id: TRX_LINEA_SIN_HOMOLOGAR
+    etapa: transacciones
+    descripcion: Linea de negocio del producto sin homologacion a la taxonomia corporativa
+    condicion: "linea_negocio_corporativa IS NULL AND NOT es_prueba"
+    severidad: cuarentena
+
+  - id: TRX_CANAL_SIN_HOMOLOGAR
+    etapa: transacciones
+    descripcion: Canal de origen sin homologacion
+    condicion: "canal IS NULL"
+    severidad: advierte
+
+  - id: TRX_PRUEBA
+    etapa: transacciones
+    descripcion: Comercio o producto de prueba
+    condicion: "es_prueba"
+    severidad: advierte
+    efecto: excluir_oficial
+
+  - id: TRX_MONTO_FUERA_LIMITES
+    etapa: transacciones
+    descripcion: Monto por fuera de los limites del catalogo del producto
+    condicion: "NOT es_prueba AND (valor < monto_min OR valor > monto_max)"
+    severidad: advierte
+    efecto: excluir_oficial
+
+  - id: TRX_ELIMINADA_EN_ORIGEN
+    etapa: transacciones
+    descripcion: Transaccion borrada en el sistema origen (CDC op=d)
+    condicion: "eliminada"
+    severidad: advierte
+    efecto: excluir_oficial
+
+  - id: TRX_COMISION_IMPUTADA
+    etapa: transacciones
+    descripcion: Comision nula en origen, imputada con la regla del catalogo
+    condicion: "comision_imputada"
+    severidad: advierte
+
+  - id: TRX_COMERCIO_SIN_CRM
+    etapa: transacciones
+    descripcion: Comercio sin registro en ningun snapshot del CRM
+    condicion: "NOT comercio_en_crm AND NOT es_prueba"
+    severidad: advierte
+
+  # ---------------------------------------------------------------- eventos CDC de Colombia (antes del estado vigente)
+  - id: CO_EVENTO_ILEGIBLE
+    etapa: eventos_co
+    descripcion: Linea que no es JSON valido o sin llave de transaccion
+    condicion: "trx_id IS NULL"
+    severidad: cuarentena
+
+  # ---------------------------------------------------------------- lineas de MX (antes del estado vigente)
+  - id: MX_LINEA_MAL_FORMADA
+    etapa: lineas_mx
+    descripcion: Linea con numero de campos distinto a 11 o de un archivo con encabezado invalido
+    condicion: "n_campos <> 11 OR NOT encabezado_ok"
+    severidad: cuarentena
+
+  # ---------------------------------------------------------------- archivos MX (registro de control)
+  # Decision D-07: lo recibido se publica, el dia/pais queda marcado como incompleto en
+  # gold.completitud_carga y se alerta. No se inventan ni se descartan filas validas.
+  - id: MX_ARCHIVO_SIN_TRL
+    etapa: archivos_mx
+    descripcion: Archivo sin registro de control TRL
+    condicion: "trl_conteo IS NULL"
+    severidad: advierte
+    efecto: dia_incompleto
+
+  - id: MX_TRL_NO_CUADRA
+    etapa: archivos_mx
+    descripcion: Conteo o suma de monto cargados no coinciden con el TRL
+    condicion: "trl_conteo IS NOT NULL AND (trl_conteo <> filas_cargadas OR trl_suma <> suma_cargada)"
+    severidad: advierte
+    efecto: dia_incompleto
+
+  - id: MX_ENCABEZADO_INVALIDO
+    etapa: archivos_mx
+    descripcion: Encabezado distinto al esperado (columnas faltantes o renombradas); sus lineas van a cuarentena
+    condicion: "NOT encabezado_ok"
+    severidad: advierte
+    efecto: dia_incompleto
+
+  # ---------------------------------------------------------------- CRM
+  - id: CRM_FECHA_AFILIACION_INVALIDA
+    etapa: comercios
+    descripcion: fecha_afiliacion no interpretable en ninguno de los formatos conocidos
+    condicion: "fecha_afiliacion IS NULL"
+    severidad: advierte
+
+# Umbrales de publicacion: si la cuarentena de una fuente supera el umbral en una corrida,
+# la corrida falla antes de escribir gold (algo cambio en el origen y hay que mirarlo).
+umbrales:
+  cuarentena_max_pct: 2.0

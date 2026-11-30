@@ -71,6 +71,7 @@ Severidad: **B** = bloquea publicacion, **Q** = cuarentena del registro, **A** =
 | R4 | `actualizado_en` es consistente con los cambios reales: cambia en los 163 cambios de R3, nunca cambia sin ellos (15.267 pares) y siempre cae entre los dos snapshots | — | Se usa como `vigente_desde` (mas preciso que la fecha del snapshot). Si faltara, se usa la fecha del snapshot. La deteccion de cambios igual se hace por columnas normalizadas |
 | R5 | No hay comercios de prueba identificables en el CRM | — | Lista de comercios de prueba en config (C1, M6) |
 | R6 | Fechas `dd/MM/yyyy` ambiguas (p. ej. `01/07/2021`) | ~10 por snapshot | Se asume `dd/MM` (hay valores como `26/12/2019` que lo confirman) |
+| R7 | Comercios que transaccionan antes de aparecer en el CRM: el snapshot es semanal y los nuevos afiliados entran al siguiente lunes (p. ej. `10000004`, afiliado el 21/07, primera transaccion el 21/07, primer snapshot el 27/07, 704 trx en julio) | 3 a 12 comercios nuevos por semana | La transaccion no se descarta; `comercio_en_crm` se evalua contra todos los snapshots (no solo los anteriores a la trx). Para atributos "al momento de la transaccion" ver SCD2 (Nivel 3) |
 
 ## Documentacion de las fuentes que no coincide con los datos
 - MX: `ID_COMERCIO` no siempre es `MX-NNNNNN`; `FECHA_HORA` no siempre es `dd/MM/yyyy`; `MONTO` no siempre es decimal con punto; `ESTATUS` no siempre esta en el dominio documentado.

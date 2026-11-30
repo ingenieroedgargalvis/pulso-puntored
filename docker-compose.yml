@@ -1,0 +1,19 @@
+# Entorno local reproducible: docker compose run --rm pulso python -m pulso.run --ola ola_1
+services:
+  pulso:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: pulso-dev
+    working_dir: /work
+    environment:
+      PULSO_ENV: local
+      PYTHONPATH: /work/src
+    volumes:
+      - .:/work                       # codigo, conf, dataset (landing) y resultados
+      - pulso-data:/work/data         # tablas Delta: volumen Docker (mucho mas rapido que el disco de Windows)
+      - pulso-ivy:/root/.ivy2         # cache de jars de Delta (evita descargarlos en cada corrida)
+
+volumes:
+  pulso-data:
+  pulso-ivy:

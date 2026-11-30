@@ -1,0 +1,4 @@
+pais,comercio_id,nombre_comercial,segmento,ciudad,region,plan_comision,fecha_afiliacion,snapshot_crm
+CO,10000100,MINIMERCADO SAN RAFAEL,Minimercado,Barranquilla,Atlantico,PLAN_BASICO,2020-07-28,2026-07-27
+MX,4288,Farmacia El Progreso,Farmacia,Tijuana,Baja California,PLAN_BASICO,2022-06-09,2026-07-27
+MX,4448,Abarrotes San Rafael 12,Abarrotes,Leon,Guanajuato,PLAN_BASICO,2022-08-22,2026-07-27

@@ -1,0 +1,2 @@
+fecha_negocio,pais,estado_carga,archivo,reglas,filas_esperadas,filas_cargadas,monto_esperado,monto_cargado
+2026-07-22,MX,INCOMPLETO,mx/plataforma_transacciones/fecha_carga=2026-07-23/trx_mx_20260722.csv,MX_TRL_NO_CUADRA,793,570,288390.50,176762.50

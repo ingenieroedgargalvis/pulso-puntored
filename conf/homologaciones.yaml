@@ -1,0 +1,85 @@
+# Reglas de negocio y homologaciones. Son datos, no logica: se cambian aqui sin tocar codigo.
+# Origen de cada decision: HALLAZGOS_CALIDAD.md / DECISIONES.md.
+
+zona_horaria:
+  CO: America/Bogota
+  MX: America/Mexico_City
+
+moneda:
+  CO: COP
+  MX: MXN
+
+# Estado origen (mayusculas, sin espacios) -> estado homologado.
+# REVERSADA (CO) y CANCELADA (MX) significan lo mismo: anulan la trx en su fecha de negocio original.
+estados:
+  CO:
+    APROBADA: APROBADA
+    RECHAZADA: RECHAZADA
+    PENDIENTE: PENDIENTE
+    REVERSADA: REVERSADA
+  MX:
+    APROBADA: APROBADA
+    APPROVED: APROBADA
+    RECHAZADA: RECHAZADA
+    DECLINED: RECHAZADA
+    PENDIENTE: PENDIENTE
+    PENDING: PENDIENTE
+    CANCELADA: REVERSADA
+
+# Linea de negocio del catalogo (etiqueta propia del pais) -> linea corporativa oficial.
+# Las de CO ya coinciden con la taxonomia. Las de MX son un supuesto aprobado (ver DECISIONES.md D-08),
+# pendiente de validacion formal con Gobierno de Datos.
+lineas_negocio:
+  CO:
+    Recaudos: Recaudos
+    Recargas: Recargas
+    Corresponsalia bancaria: Corresponsalia bancaria
+    Pines y entretenimiento: Pines y entretenimiento
+    Giros: Giros
+    Seguros: Seguros
+    Movilidad: Movilidad
+  MX:
+    Recargas Tiempo Aire: Recargas
+    Pago de Servicios: Recaudos
+    Tarjetas de Regalo: Pines y entretenimiento
+    Corresponsalia: Corresponsalia bancaria
+    Movilidad: Movilidad
+    Telecomunicaciones: Recaudos            # solo producto MX-400203-OLD (inactivo desde 2025-03)
+
+# Transacciones de prueba: no hacen parte de las cifras oficiales.
+pruebas:
+  comercios:
+    CO: [99990001, 99990002, 99990003]
+    MX: [999999]
+  productos:
+    CO: [TST-001]
+    MX: []
+
+# Alias de ciudad (texto normalizado: mayusculas, sin tildes, sin puntos ni comas) -> nombre canonico.
+# Sin esto el SCD2 de comercios crea versiones falsas (HALLAZGOS R2).
+ciudades:
+  BOGOTA: Bogota D.C.
+  BOGOTA DC: Bogota D.C.
+  CDMX: Ciudad de Mexico
+  CD DE MEXICO: Ciudad de Mexico
+  CIUDAD DE MEXICO: Ciudad de Mexico
+  SANTIAGO DE CALI: Cali
+  CALI: Cali
+  MEDELLIN - ANTIOQUIA: Medellin
+  MEDELLIN: Medellin
+  GDL: Guadalajara
+  GUADALAJARA: Guadalajara
+  B/QUILLA: Barranquilla
+  BARRANQUILLA: Barranquilla
+  MTY: Monterrey
+  MONTERREY: Monterrey
+  CARTAGENA DE INDIAS: Cartagena
+  CARTAGENA: Cartagena
+  HEROICA PUEBLA: Puebla
+  PUEBLA: Puebla
+  SANTIAGO DE QUERETARO: Queretaro
+  QUERETARO: Queretaro
+  VILLAVO: Villavicencio
+  VILLAVICENCIO: Villavicencio
+  SAN JOSE DE CUCUTA: Cucuta
+  CUCUTA: Cucuta
