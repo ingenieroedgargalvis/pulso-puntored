@@ -1,8 +1,0 @@
-[perfilado] INVENTARIO DE ARCHIVOS
-[perfilado] CATALOGOS
-[perfilado] CRM COMERCIOS
-[perfilado] COLOMBIA CDC
-[perfilado] detalle adicional CO
-[perfilado] MEXICO
-[perfilado] detalle adicional MX
-[perfilado] FIN
