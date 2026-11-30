@@ -1,0 +1,24 @@
+== CO (estado final por lsn, sin borrados) ==
+efectivas brutas: 70035 trx, valor 42,958,530,291.00 COP, comision 898,658,581.29 COP
+prueba (TST-001/9999*): 123 trx, valor 123,000.00
+fuera de limites: 10 trx, valor 31,849,999,991.00 (74.1% del valor bruto)
+comision nula: 213 trx, ingreso imputable por catalogo 242,992.00
+si no se deduplica (eventos APROBADA repetidos): +804 trx, +125,515,300.00 valor
+si se toma el primer evento en lugar del ultimo: 60259 efectivas vs 70035
+trx cuyo estado vigente cambia si se ordena por kafka_ts: 173
+borrados que estaban APROBADA: 107 trx, valor 1,271,400.00
+reversadas finales: 799 trx, valor 141,436,200.00
+trx de junio cuyo estado final llega en ola_2: 43 -> Counter({'REVERSADA': 25, 'APROBADA': 18})
+
+== MX ==
+TRL no cuadra trx_mx_20260722.csv: trl=793 filas / 288390.50 monto; cargado=570 / 176762.50; faltan 223 filas y 111,628.00 MXN
+efectivas (homologando estatus, dedup por ID_OPERACION): 46296 trx, monto 24,938,228.91 MXN
+si NO se homologa estatus (solo 'APROBADA' literal): 45238 trx -> se pierden 1058
+montos con '$' (fallan un cast directo): 13530 trx, 5,525,286.49 MXN (22.2% del monto)
+comercio de prueba MX-999999: 150 trx, 45,195.50 MXN
+MONTO nulo en efectivas: 40
+fuera de limites: 10 trx, 9,000,043.91 MXN; valores: ['44.00', '999999.99']
+filas duplicadas por ID_OPERACION: 409
+fechas ISO (archivo 31/07): 1212 filas
+SKU 400203: catalogo activo -> MX-400203 Pago de Servicios
+FIN IMPACTO

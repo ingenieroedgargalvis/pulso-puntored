@@ -1,0 +1,48 @@
+=== CRM: pares de valores de ciudad que cambian entre snapshots (normalizados) ===
+[(('Bogota D.C.', 'Bogota'), 49), (('Bogota', 'Bogota D.C.'), 46), (('Ciudad de Mexico', 'Cd. de Mexico'), 45), (('Cd. de Mexico', 'Ciudad de Mexico'), 41), (('CDMX', 'Ciudad de Mexico'), 37), (('Ciudad de Mexico', 'CDMX'), 37), (('Cali', 'Santiago de Cali'), 28), (('Guadalajara', 'Gdl'), 27), (('Medellin', 'Medellin - Antioquia'), 27), (('Medellin - Antioquia', 'Medellin'), 27), (('Santiago de Cali', 'Cali'), 25), (('B/quilla', 'Barranquilla'), 22), (('Gdl', 'Guadalajara'), 22), (('Barranquilla', 'B/quilla'), 20), (('Mty', 'Monterrey'), 19), (('Cartagena de Indias', 'Cartagena'), 17), (('Heroica Puebla', 'Puebla'), 16), (('Monterrey', 'Mty'), 16), (('Cartagena', 'Cartagena de Indias'), 16), (('Puebla', 'Heroica Puebla'), 14), (('Santiago de Queretaro', 'Queretaro'), 13), (('Villavicencio', 'Villavo'), 11), (('Queretaro', 'Santiago de Queretaro'), 11), (('Cucuta', 'San Jose de Cucuta'), 10), (('San Jose de Cucuta', 'Cucuta'), 10)]
+
+=== CRM: documento_tributario que cambia (muestras) ===
+(('CO', '890114304', '890114304-7'), 1)
+(('CO', '829281159-8', '829281159'), 1)
+(('CO', '840239819-3', '840239819'), 1)
+(('CO', '816433663', '816433663-1'), 1)
+(('CO', '810810235', '810810235-9'), 1)
+(('CO', '886723552-2', '886723552'), 1)
+(('CO', '853592895', '853592895-1'), 1)
+(('CO', '885816132', '885816132-1'), 1)
+(('CO', '863627612', '863627612-9'), 1)
+(('CO', '802913433', '802913433-4'), 1)
+(('CO', '833771406-2', '833771406'), 1)
+(('CO', '829222193', '829222193-1'), 1)
+(('CO', '879093014', '879093014-6'), 1)
+(('CO', '887260529', '887260529-0'), 1)
+(('CO', '862623684', '862623684-9'), 1)
+(('CO', '850993620', '850993620-3'), 1)
+(('CO', '895395085-8', '895395085'), 1)
+(('CO', '867123441-9', '867123441'), 1)
+(('CO', '805608861', '805608861-3'), 1)
+(('CO', '803832199', '803832199-5'), 1)
+tipos: Counter({'solo falta DV': 244})
+
+=== CRM: otros cambios (segmento/estado/plan/region) ===
+[(('estado', 'ACTIVO', 'INACTIVO'), 42), (('plan_comision', 'PLAN_BASICO', 'PLAN_PREMIUM'), 17), (('estado', 'ACTIVO', 'SUSPENDIDO'), 16), (('plan_comision', 'PLAN_BASICO', 'PLAN_PLUS'), 11), (('estado', 'SUSPENDIDO', 'ACTIVO'), 8), (('segmento', 'Papeleria', 'Abarrotes'), 5), (('segmento', 'Miscelanea', 'Minimercado'), 4), (('segmento', 'Tienda de barrio', 'Drogueria'), 4), (('segmento', 'Tienda de barrio', 'Minimercado'), 3), (('segmento', 'Abarrotes', 'Papeleria'), 3), (('segmento', 'Miscelanea', 'Abarrotes'), 2), (('segmento', 'Drogueria', 'Tienda de barrio'), 2), (('segmento', 'Minimercado', 'Papeleria'), 2), (('segmento', 'Papeleria', 'Tienda de conveniencia'), 2), (('region', 'CDMX', 'Estado de Mexico'), 2), (('plan_comision', 'PLAN_PLUS', 'PLAN_BASICO'), 2), (('region', 'Bogota D.C.', 'Valle del Cauca'), 2), (('segmento', 'Drogueria', 'Papeleria'), 2), (('segmento', 'Miscelanea', 'Tienda de barrio'), 1), (('region', 'CDMX', 'Guanajuato'), 1), (('plan_comision', 'PLAN_PLUS', 'PLAN_PREMIUM'), 1), (('region', 'Bogota D.C.', 'Antioquia'), 1), (('region', 'Guanajuato', 'Nuevo Leon'), 1), (('region', 'Bogota D.C.', 'Narino'), 1), (('plan_comision', 'PLAN_PREMIUM', 'PLAN_BASICO'), 1), (('segmento', 'Tienda de conveniencia', 'Farmacia'), 1), (('segmento', 'Drogueria', 'Minimercado'), 1), (('region', 'Antioquia', 'Tolima'), 1), (('region', 'Atlantico', 'Caldas'), 1), (('region', 'Bogota D.C.', 'Bolivar'), 1)]
+
+comercios cuya ciudad oscila A->B->A: 284
+actualizado_en vs cambio en ('estado', 'plan_comision', 'segmento', 'region') : {('sin_cambio_duro', 'ts_igual'): 15267, ('cambio_duro', 'ts_cambia'): 163}
+cuando actualizado_en cambia, cae entre los dos snapshots: {True: 163}
+ejemplo de historia de un comercio: (valores omitidos por confidencialidad)
+
+comercios nuevos por snapshot (primera aparicion): [('2026-06-01', 1910), ('2026-06-08', 3), ('2026-06-15', 2), ('2026-06-22', 2), ('2026-06-29', 12), ('2026-07-06', 12), ('2026-07-13', 8), ('2026-07-20', 7), ('2026-07-27', 9)]
+
+=== MX: duplicados de ID_OPERACION dentro del archivo (no identicos) ===
+
+=== MX: MONTO nulo ===
+[(('APROBADA', '300102', '202607'), 6), (('APROBADA', '300101', '202606'), 5), (('APROBADA', '300102', '202606'), 5), (('APROBADA', '300101', '202607'), 4), (('APROBADA', '400201', '202606'), 3), (('APROBADA', '500301', '202606'), 3), (('APROBADA', '400203', '202607'), 3), (('APROBADA', '600401', '202606'), 2), (('APROBADA', '400204', '202606'), 2), (('APROBADA', '400204', '202607'), 2), (('APROBADA', '400201', '202607'), 2), (('RECHAZADA', '500301', '202606'), 1), (('PENDIENTE', '400202', '202606'), 1), (('RECHAZADA', '300103', '202606'), 1), (('APROBADA', '300103', '202606'), 1)]
+MX-999999 filas: 164
+
+=== CO: comision nula: ¿un evento posterior trae la comision? ===
+Counter({('sigue nula', 'APROBADA'): 213, ('sigue nula', 'RECHAZADA'): 36, ('sigue nula', 'REVERSADA'): 2})
+
+=== CO: montos sentinela (99999999, 9999999999, 1250000000) por estado final ===
+Counter({('99999999.00', 'APROBADA'): 6, ('9999999999.00', 'RECHAZADA'): 3, ('9999999999.00', 'APROBADA'): 3, ('1250000000.00', 'RECHAZADA'): 2, ('99999999.00', 'RECHAZADA'): 1, ('1250000000.00', 'APROBADA'): 1})
+FIN DETALLE

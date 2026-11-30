@@ -1,0 +1,362 @@
+
+================================================================================
+INVENTARIO DE ARCHIVOS
+================================================================================
+ola_1 {'catalogos/canales': 1, 'catalogos/productos': 1, 'catalogos/taxonomia': 1, 'co/core_transacciones_cdc': 120, 'crm/comercios': 5, 'mx/plataforma_transacciones': 29}
+ola_2 {'co/core_transacciones_cdc': 129, 'crm/comercios': 4, 'mx/plataforma_transacciones': 32}
+
+================================================================================
+CATALOGOS
+================================================================================
+versiones productos: ['version=2026-06-01']
+productos: 30 Counter({'CO': 18, 'MX': 12})
+taxonomia: ['Recaudos', 'Recargas', 'Corresponsalia bancaria', 'Pines y entretenimiento', 'Giros', 'Seguros', 'Movilidad']
+lineas de producto que NO estan en taxonomia: [('MX', 'Corresponsalia'), ('MX', 'Pago de Servicios'), ('MX', 'Recargas Tiempo Aire'), ('MX', 'Tarjetas de Regalo'), ('MX', 'Telecomunicaciones')]
+sku_origen repetidos: {'400203': 2}
+productos inactivos: [('MX-400203-OLD', '2023-01-01', '2025-02-28')]
+limites raros (min>=max): [('CB-CSA', {'monto_min': 0, 'monto_max': 0})]
+productos con 'prueba/test' en nombre: []
+canales: [('CO', '1', 'POS'), ('CO', '2', 'APP'), ('CO', '3', 'WEB'), ('CO', '4', 'API'), ('MX', 'TPV', 'POS'), ('MX', 'APP', 'APP'), ('MX', 'WS', 'API')]
+
+================================================================================
+CRM COMERCIOS
+================================================================================
+
+[ola_1] snapshot 2026-06-01 (Monday) filas=1931 ids_unicos=1910 ids_duplicados=21
+  columnas: ['comercio_id', 'pais', 'nombre_comercial', 'documento_tributario', 'segmento', 'ciudad', 'region', 'estado', 'plan_comision', 'fecha_afiliacion', 'actualizado_en']
+  pais: Counter({'CO': 1158, 'MX': 773})
+  estado: Counter({'ACTIVO': 1931})
+  segmento: Counter({'Tienda de barrio': 521, 'Abarrotes': 339, 'Papeleria': 273, 'Minimercado': 235, 'Miscelanea': 183, 'Drogueria': 169, 'Farmacia': 121, 'Tienda de conveniencia': 83, 'Supermercado': 7})
+  plan: Counter({'PLAN_BASICO': 1145, 'PLAN_PLUS': 564, 'PLAN_PREMIUM': 222})
+  formato fecha_afiliacion: [('yyyy-MM-dd', 1361), ('yyyyMMdd', 175), ('otro:26/11/2023', 4), ('otro:28/10/2025', 3), ('otro:01/07/2021', 2), ('otro:01/12/2020', 2)]
+  nulos por columna: {}
+  comercios con nombre/segmento de prueba: 0 []
+  valores con espacios sobrantes: 57
+  ciudades con variantes de escritura: {'ciudaddemexico': {'Ciudad de Mexico', 'CIUDAD DE MEXICO'}, 'barranquilla': {'Barranquilla', 'BARRANQUILLA'}, 'bogotadc': {'bogota dc', 'BOGOTA D.C.', 'Bogota D.C.', 'Bogota, D.C.'}, 'medellin': {'Medellin', 'MEDELLIN', 'medellin '}, 'cali': {'CALI', 'Cali'}, 'manizales': {'Manizales', 'MANIZALES'}, 'pasto': {'PASTO', 'Pasto'}, 'guadalajara': {'Guadalajara', 'GUADALAJARA'}, 'leon': {'LEON', 'Leon'}, 'tijuana': {'TIJUANA', 'Tijuana'}, 'merida': {'MERIDA', 'Merida'}, 'queretaro': {'Queretaro', 'QUERETARO'}, 'bucaramanga': {'Bucaramanga', 'BUCARAMANGA'}, 'cartagena': {'CARTAGENA', 'Cartagena'}, 'monterrey': {'Monterrey', 'MONTERREY'}, 'ibague': {'IBAGUE', 'Ibague'}, 'villavicencio': {'Villavicencio', 'VILLAVICENCIO'}, 'toluca': {'Toluca', 'TOLUCA'}, 'cucuta': {'Cucuta', 'CUCUTA'}, 'pereira': {'PEREIRA', 'Pereira'}}
+  formatos documento_tributario: [('999999999-9', 1095), ('AAA999999A99', 408), ('AAA999999A9A', 327), ('9999999999', 25), ('999.999.999-9', 23), ('999999999', 15)]
+  duplicados: que columnas difieren: {'identicas': 21}
+
+[ola_1] snapshot 2026-06-08 (Monday) filas=1926 ids_unicos=1913 ids_duplicados=13
+  columnas: ['comercio_id', 'pais', 'nombre_comercial', 'documento_tributario', 'segmento', 'ciudad', 'region', 'estado', 'plan_comision', 'fecha_afiliacion', 'actualizado_en']
+  pais: Counter({'CO': 1155, 'MX': 771})
+  estado: Counter({'ACTIVO': 1926})
+  segmento: Counter({'Tienda de barrio': 519, 'Abarrotes': 337, 'Papeleria': 272, 'Minimercado': 236, 'Miscelanea': 182, 'Drogueria': 170, 'Farmacia': 121, 'Tienda de conveniencia': 82, 'Supermercado': 7})
+  plan: Counter({'PLAN_BASICO': 1140, 'PLAN_PLUS': 564, 'PLAN_PREMIUM': 222})
+  formato fecha_afiliacion: [('yyyy-MM-dd', 1341), ('yyyyMMdd', 198), ('otro:05/11/2022', 3), ('otro:06/12/2021', 3), ('otro:06/04/2025', 3), ('otro:28/02/2025', 2)]
+  nulos por columna: {}
+  comercios con nombre/segmento de prueba: 0 []
+  valores con espacios sobrantes: 56
+  ciudades con variantes de escritura: {'cucuta': {'Cucuta', 'CUCUTA'}, 'bogotadc': {'bogota dc', 'BOGOTA D.C.', 'Bogota D.C.', 'Bogota, D.C.'}, 'merida': {'MERIDA', 'Merida'}, 'manizales': {'Manizales', 'MANIZALES'}, 'barranquilla': {'Barranquilla', 'BARRANQUILLA'}, 'ciudaddemexico': {'Ciudad de Mexico', 'CIUDAD DE MEXICO'}, 'monterrey': {'Monterrey', 'MONTERREY'}, 'guadalajara': {'Guadalajara', 'GUADALAJARA'}, 'medellin': {'Medellin', 'MEDELLIN', 'medellin '}, 'leon': {'LEON', 'Leon'}, 'tijuana': {'TIJUANA', 'Tijuana'}, 'ibague': {'IBAGUE', 'Ibague'}, 'queretaro': {'Queretaro', 'QUERETARO'}, 'cartagena': {'CARTAGENA', 'Cartagena'}, 'bucaramanga': {'Bucaramanga', 'BUCARAMANGA'}, 'puebla': {'Puebla', 'PUEBLA'}, 'cali': {'CALI', 'Cali'}, 'pasto': {'PASTO', 'Pasto'}, 'toluca': {'Toluca', 'TOLUCA'}, 'pereira': {'PEREIRA', 'Pereira'}}
+  formatos documento_tributario: [('999999999-9', 1102), ('AAA999999A99', 409), ('AAA999999A9A', 324), ('9999999999', 22), ('999.999.999-9', 19), ('999999999', 12)]
+  duplicados: que columnas difieren: {'identicas': 13}
+  vs anterior: nuevos=3 desaparecen=0
+    cambios crudos por columna={'documento_tributario': 184, 'nombre_comercial': 215, 'ciudad': 211, 'fecha_afiliacion': 880}
+    cambios reales (normalizados)={'documento_tributario': 27, 'ciudad': 71}; comercios con cambio real=97; solo ruido de formato=1068
+    actualizado_en cambia sin cambio real=0; cambio real sin cambiar actualizado_en=97
+
+[ola_1] snapshot 2026-06-15 (Monday) filas=1928 ids_unicos=1915 ids_duplicados=13
+  columnas: ['comercio_id', 'pais', 'nombre_comercial', 'documento_tributario', 'segmento', 'ciudad', 'region', 'estado', 'plan_comision', 'fecha_afiliacion', 'actualizado_en']
+  pais: Counter({'CO': 1154, 'MX': 774})
+  estado: Counter({'ACTIVO': 1927, 'SUSPENDIDO': 1})
+  segmento: Counter({'Tienda de barrio': 519, 'Abarrotes': 342, 'Papeleria': 276, 'Minimercado': 233, 'Miscelanea': 180, 'Drogueria': 170, 'Farmacia': 120, 'Tienda de conveniencia': 81, 'Supermercado': 7})
+  plan: Counter({'PLAN_BASICO': 1139, 'PLAN_PLUS': 563, 'PLAN_PREMIUM': 226})
+  formato fecha_afiliacion: [('yyyy-MM-dd', 1338), ('yyyyMMdd', 198), ('otro:13/03/2023', 2), ('otro:05/05/2022', 2), ('otro:01/04/2021', 2), ('otro:05/06/2026', 2)]
+  nulos por columna: {}
+  comercios con nombre/segmento de prueba: 0 []
+  valores con espacios sobrantes: 72
+  ciudades con variantes de escritura: {'tijuana': {'TIJUANA', 'Tijuana'}, 'cali': {'CALI', 'Cali'}, 'medellin': {'Medellin', 'MEDELLIN', 'medellin '}, 'bucaramanga': {'Bucaramanga', 'BUCARAMANGA'}, 'bogotadc': {'bogota dc', 'BOGOTA D.C.', 'Bogota D.C.', 'Bogota, D.C.'}, 'merida': {'MERIDA', 'Merida'}, 'barranquilla': {'Barranquilla', 'BARRANQUILLA'}, 'puebla': {'Puebla', 'PUEBLA'}, 'queretaro': {'Queretaro', 'QUERETARO'}, 'cartagena': {'CARTAGENA', 'Cartagena'}, 'ciudaddemexico': {'Ciudad de Mexico', 'CIUDAD DE MEXICO'}, 'pereira': {'PEREIRA', 'Pereira'}, 'leon': {'LEON', 'Leon'}, 'monterrey': {'Monterrey', 'MONTERREY'}, 'ibague': {'IBAGUE', 'Ibague'}, 'guadalajara': {'Guadalajara', 'GUADALAJARA'}, 'cucuta': {'Cucuta', 'CUCUTA'}, 'pasto': {'PASTO', 'Pasto'}, 'manizales': {'Manizales', 'MANIZALES'}}
+  formatos documento_tributario: [('999999999-9', 1107), ('AAA999999A99', 411), ('AAA999999A9A', 326), ('9999999999', 18), ('999.999.999-9', 15), ('999999999', 14)]
+  duplicados: que columnas difieren: {'identicas': 13}
+  vs anterior: nuevos=2 desaparecen=0
+    cambios crudos por columna={'fecha_afiliacion': 875, 'documento_tributario': 167, 'ciudad': 213, 'nombre_comercial': 219, 'plan_comision': 4, 'segmento': 5, 'region': 3, 'estado': 1}
+    cambios reales (normalizados)={'documento_tributario': 26, 'plan_comision': 4, 'ciudad': 77, 'segmento': 5, 'region': 3, 'estado': 1}; comercios con cambio real=110; solo ruido de formato=1055
+    actualizado_en cambia sin cambio real=0; cambio real sin cambiar actualizado_en=97
+
+[ola_1] snapshot 2026-06-22 (Monday) filas=1938 ids_unicos=1917 ids_duplicados=21
+  columnas: ['comercio_id', 'pais', 'nombre_comercial', 'documento_tributario', 'segmento', 'ciudad', 'region', 'estado', 'plan_comision', 'fecha_afiliacion', 'actualizado_en']
+  pais: Counter({'CO': 1163, 'MX': 775})
+  estado: Counter({'ACTIVO': 1927, 'INACTIVO': 9, 'SUSPENDIDO': 2})
+  segmento: Counter({'Tienda de barrio': 524, 'Abarrotes': 343, 'Papeleria': 275, 'Minimercado': 238, 'Miscelanea': 181, 'Drogueria': 166, 'Farmacia': 122, 'Tienda de conveniencia': 82, 'Supermercado': 7})
+  plan: Counter({'PLAN_BASICO': 1142, 'PLAN_PLUS': 569, 'PLAN_PREMIUM': 227})
+  formato fecha_afiliacion: [('yyyy-MM-dd', 1386), ('yyyyMMdd', 188), ('otro:13/09/2023', 3), ('otro:28/10/2025', 3), ('otro:13/03/2023', 2), ('otro:02/02/2025', 2)]
+  nulos por columna: {}
+  comercios con nombre/segmento de prueba: 0 []
+  valores con espacios sobrantes: 70
+  ciudades con variantes de escritura: {'guadalajara': {'Guadalajara', 'GUADALAJARA'}, 'medellin': {'Medellin', 'MEDELLIN', 'medellin '}, 'bucaramanga': {'Bucaramanga', 'BUCARAMANGA'}, 'bogotadc': {'bogota dc', 'BOGOTA D.C.', 'Bogota D.C.', 'Bogota, D.C.'}, 'ciudaddemexico': {'Ciudad de Mexico', 'CIUDAD DE MEXICO'}, 'queretaro': {'Queretaro', 'QUERETARO'}, 'cali': {'CALI', 'Cali'}, 'monterrey': {'Monterrey', 'MONTERREY'}, 'leon': {'LEON', 'Leon'}, 'manizales': {'Manizales', 'MANIZALES'}, 'toluca': {'Toluca', 'TOLUCA'}, 'merida': {'MERIDA', 'Merida'}, 'tijuana': {'TIJUANA', 'Tijuana'}, 'pereira': {'PEREIRA', 'Pereira'}, 'ibague': {'IBAGUE', 'Ibague'}}
+  formatos documento_tributario: [('999999999-9', 1090), ('AAA999999A99', 411), ('AAA999999A9A', 335), ('9999999999', 28), ('999.999.999-9', 23), ('999999999', 22)]
+  duplicados: que columnas difieren: {'identicas': 21}
+  vs anterior: nuevos=2 desaparecen=0
+    cambios crudos por columna={'fecha_afiliacion': 884, 'documento_tributario': 181, 'nombre_comercial': 235, 'ciudad': 239, 'estado': 10, 'segmento': 8, 'region': 1, 'plan_comision': 6}
+    cambios reales (normalizados)={'ciudad': 96, 'estado': 10, 'segmento': 8, 'documento_tributario': 36, 'region': 1, 'plan_comision': 6}; comercios con cambio real=151; solo ruido de formato=1039
+    actualizado_en cambia sin cambio real=0; cambio real sin cambiar actualizado_en=126
+
+[ola_1] snapshot 2026-06-29 (Monday) filas=1942 ids_unicos=1929 ids_duplicados=13
+  columnas: ['comercio_id', 'pais', 'nombre_comercial', 'documento_tributario', 'segmento', 'ciudad', 'region', 'estado', 'plan_comision', 'fecha_afiliacion', 'actualizado_en']
+  pais: Counter({'CO': 1166, 'MX': 776})
+  estado: Counter({'ACTIVO': 1928, 'INACTIVO': 12, 'SUSPENDIDO': 2})
+  segmento: Counter({'Tienda de barrio': 523, 'Abarrotes': 344, 'Papeleria': 275, 'Minimercado': 239, 'Miscelanea': 178, 'Drogueria': 171, 'Farmacia': 122, 'Tienda de conveniencia': 83, 'Supermercado': 7})
+  plan: Counter({'PLAN_BASICO': 1137, 'PLAN_PLUS': 573, 'PLAN_PREMIUM': 232})
+  formato fecha_afiliacion: [('yyyy-MM-dd', 1365), ('yyyyMMdd', 186), ('otro:04/10/2020', 3), ('otro:01/07/2021', 3), ('otro:07/03/2026', 2), ('otro:22/10/2025', 2)]
+  nulos por columna: {}
+  comercios con nombre/segmento de prueba: 0 []
+  valores con espacios sobrantes: 68
+  ciudades con variantes de escritura: {'ciudaddemexico': {'Ciudad de Mexico', 'CIUDAD DE MEXICO'}, 'bogotadc': {'bogota dc', 'BOGOTA D.C.', 'Bogota D.C.', 'Bogota, D.C.'}, 'cartagena': {'CARTAGENA', 'Cartagena'}, 'guadalajara': {'Guadalajara', 'GUADALAJARA'}, 'manizales': {'Manizales', 'MANIZALES'}, 'cucuta': {'Cucuta', 'CUCUTA'}, 'barranquilla': {'Barranquilla', 'BARRANQUILLA'}, 'monterrey': {'Monterrey', 'MONTERREY'}, 'merida': {'MERIDA', 'Merida'}, 'puebla': {'Puebla', 'PUEBLA'}, 'bucaramanga': {'Bucaramanga', 'BUCARAMANGA'}, 'cali': {'CALI', 'Cali'}, 'pereira': {'PEREIRA', 'Pereira'}, 'medellin': {'Medellin', 'MEDELLIN', 'medellin '}, 'toluca': {'Toluca', 'TOLUCA'}, 'villavicencio': {'Villavicencio', 'VILLAVICENCIO'}, 'tijuana': {'TIJUANA', 'Tijuana'}, 'ibague': {'IBAGUE', 'Ibague'}, 'pasto': {'PASTO', 'Pasto'}}
+  formatos documento_tributario: [('999999999-9', 1125), ('AAA999999A99', 402), ('AAA999999A9A', 327), ('999.999.999-9', 18), ('9999999999', 12), ('AAA 999999 A99', 11)]
+  duplicados: que columnas difieren: {'identicas': 13}
+  vs anterior: nuevos=12 desaparecen=0
+    cambios crudos por columna={'fecha_afiliacion': 879, 'nombre_comercial': 251, 'ciudad': 227, 'documento_tributario': 179, 'estado': 3, 'plan_comision': 6, 'segmento': 4, 'region': 2}
+    cambios reales (normalizados)={'ciudad': 95, 'estado': 3, 'documento_tributario': 32, 'plan_comision': 6, 'segmento': 4, 'region': 2}; comercios con cambio real=137; solo ruido de formato=1059
+    actualizado_en cambia sin cambio real=0; cambio real sin cambiar actualizado_en=122
+
+[ola_2] snapshot 2026-07-06 (Monday) filas=1963 ids_unicos=1941 ids_duplicados=22
+  columnas: ['comercio_id', 'pais', 'nombre_comercial', 'documento_tributario', 'segmento', 'ciudad', 'region', 'estado', 'plan_comision', 'fecha_afiliacion', 'actualizado_en']
+  pais: Counter({'CO': 1172, 'MX': 791})
+  estado: Counter({'ACTIVO': 1941, 'INACTIVO': 20, 'SUSPENDIDO': 2})
+  segmento: Counter({'Tienda de barrio': 525, 'Abarrotes': 347, 'Papeleria': 278, 'Minimercado': 243, 'Miscelanea': 178, 'Drogueria': 172, 'Farmacia': 126, 'Tienda de conveniencia': 87, 'Supermercado': 7})
+  plan: Counter({'PLAN_BASICO': 1147, 'PLAN_PLUS': 580, 'PLAN_PREMIUM': 236})
+  formato fecha_afiliacion: [('yyyy-MM-dd', 1394), ('yyyyMMdd', 171), ('otro:17/11/2023', 3), ('otro:24/08/2019', 2), ('otro:30/10/2019', 2), ('otro:26/04/2025', 2)]
+  nulos por columna: {}
+  comercios con nombre/segmento de prueba: 0 []
+  valores con espacios sobrantes: 53
+  ciudades con variantes de escritura: {'tijuana': {'TIJUANA', 'Tijuana'}, 'guadalajara': {'Guadalajara', 'GUADALAJARA'}, 'bogotadc': {'bogota dc', 'BOGOTA D.C.', 'Bogota D.C.', 'Bogota, D.C.'}, 'ciudaddemexico': {'Ciudad de Mexico', 'CIUDAD DE MEXICO'}, 'merida': {'MERIDA', 'Merida'}, 'leon': {'LEON', 'Leon'}, 'toluca': {'Toluca', 'TOLUCA'}, 'medellin': {'Medellin', 'MEDELLIN', 'medellin '}, 'cali': {'CALI', 'Cali'}, 'monterrey': {'Monterrey', 'MONTERREY'}, 'pereira': {'Pereira', 'PEREIRA'}, 'queretaro': {'Queretaro', 'QUERETARO'}, 'villavicencio': {'Villavicencio', 'VILLAVICENCIO'}, 'barranquilla': {'Barranquilla', 'BARRANQUILLA'}, 'bucaramanga': {'Bucaramanga', 'BUCARAMANGA'}, 'ibague': {'IBAGUE', 'Ibague'}, 'cartagena': {'CARTAGENA', 'Cartagena'}, 'cucuta': {'Cucuta', 'CUCUTA'}, 'manizales': {'Manizales', 'MANIZALES'}}
+  formatos documento_tributario: [('999999999-9', 1100), ('AAA999999A99', 418), ('AAA999999A9A', 335), ('999.999.999-9', 33), ('9999999999', 27), ('999999999', 12)]
+  duplicados: que columnas difieren: {'identicas': 22}
+  vs anterior: nuevos=12 desaparecen=0
+    cambios crudos por columna={'fecha_afiliacion': 885, 'nombre_comercial': 227, 'ciudad': 208, 'documento_tributario': 188, 'estado': 11, 'plan_comision': 4, 'segmento': 4, 'region': 5}
+    cambios reales (normalizados)={'ciudad': 78, 'estado': 11, 'documento_tributario': 22, 'plan_comision': 4, 'segmento': 4, 'region': 5}; comercios con cambio real=116; solo ruido de formato=1076
+    actualizado_en cambia sin cambio real=0; cambio real sin cambiar actualizado_en=92
+
+[ola_2] snapshot 2026-07-13 (Monday) filas=1975 ids_unicos=1949 ids_duplicados=26
+  columnas: ['comercio_id', 'pais', 'nombre_comercial', 'documento_tributario', 'segmento', 'ciudad', 'region', 'estado', 'plan_comision', 'fecha_afiliacion', 'actualizado_en']
+  pais: Counter({'CO': 1179, 'MX': 796})
+  estado: Counter({'ACTIVO': 1947, 'INACTIVO': 24, 'SUSPENDIDO': 4})
+  segmento: Counter({'Tienda de barrio': 531, 'Abarrotes': 352, 'Papeleria': 282, 'Minimercado': 243, 'Miscelanea': 177, 'Drogueria': 172, 'Farmacia': 126, 'Tienda de conveniencia': 85, 'Supermercado': 7})
+  plan: Counter({'PLAN_BASICO': 1153, 'PLAN_PLUS': 587, 'PLAN_PREMIUM': 235})
+  formato fecha_afiliacion: [('yyyy-MM-dd', 1364), ('yyyyMMdd', 229), ('otro:27/12/2021', 3), ('otro:27/08/2021', 2), ('otro:22/02/2022', 2), ('otro:03/09/2019', 2)]
+  nulos por columna: {}
+  comercios con nombre/segmento de prueba: 0 []
+  valores con espacios sobrantes: 66
+  ciudades con variantes de escritura: {'bucaramanga': {'Bucaramanga', 'BUCARAMANGA'}, 'ibague': {'IBAGUE', 'Ibague'}, 'ciudaddemexico': {'Ciudad de Mexico', 'CIUDAD DE MEXICO'}, 'bogotadc': {'bogota dc', 'BOGOTA D.C.', 'Bogota D.C.', 'Bogota, D.C.'}, 'barranquilla': {'Barranquilla', 'BARRANQUILLA'}, 'toluca': {'Toluca', 'TOLUCA'}, 'medellin': {'Medellin', 'MEDELLIN', 'medellin '}, 'villavicencio': {'Villavicencio', 'VILLAVICENCIO'}, 'merida': {'MERIDA', 'Merida'}, 'guadalajara': {'Guadalajara', 'GUADALAJARA'}, 'leon': {'LEON', 'Leon'}, 'monterrey': {'Monterrey', 'MONTERREY'}, 'tijuana': {'TIJUANA', 'Tijuana'}, 'manizales': {'Manizales', 'MANIZALES'}, 'cali': {'CALI', 'Cali'}, 'cartagena': {'CARTAGENA', 'Cartagena'}, 'puebla': {'Puebla', 'PUEBLA'}, 'pasto': {'PASTO', 'Pasto'}, 'cucuta': {'Cucuta', 'CUCUTA'}}
+  formatos documento_tributario: [('999999999-9', 1121), ('AAA999999A99', 420), ('AAA999999A9A', 338), ('999.999.999-9', 20), ('9999999999', 19), ('999999999', 19)]
+  duplicados: que columnas difieren: {'identicas': 26}
+  vs anterior: nuevos=8 desaparecen=0
+    cambios crudos por columna={'fecha_afiliacion': 887, 'ciudad': 225, 'nombre_comercial': 204, 'documento_tributario': 196, 'region': 3, 'estado': 8, 'segmento': 6, 'plan_comision': 3}
+    cambios reales (normalizados)={'ciudad': 87, 'documento_tributario': 31, 'region': 3, 'estado': 8, 'segmento': 6, 'plan_comision': 3}; comercios con cambio real=133; solo ruido de formato=1073
+    actualizado_en cambia sin cambio real=0; cambio real sin cambiar actualizado_en=113
+
+[ola_2] snapshot 2026-07-20 (Monday) filas=1972 ids_unicos=1956 ids_duplicados=16
+  columnas: ['comercio_id', 'pais', 'nombre_comercial', 'documento_tributario', 'segmento', 'ciudad', 'region', 'estado', 'plan_comision', 'fecha_afiliacion', 'actualizado_en']
+  pais: Counter({'CO': 1179, 'MX': 793})
+  estado: Counter({'ACTIVO': 1935, 'INACTIVO': 32, 'SUSPENDIDO': 5})
+  segmento: Counter({'Tienda de barrio': 527, 'Abarrotes': 352, 'Papeleria': 278, 'Minimercado': 245, 'Miscelanea': 180, 'Drogueria': 172, 'Farmacia': 125, 'Tienda de conveniencia': 86, 'Supermercado': 7})
+  plan: Counter({'PLAN_BASICO': 1145, 'PLAN_PLUS': 586, 'PLAN_PREMIUM': 241})
+  formato fecha_afiliacion: [('yyyy-MM-dd', 1341), ('yyyyMMdd', 214), ('otro:11/02/2020', 3), ('otro:13/09/2019', 3), ('otro:12/06/2021', 3), ('otro:29/03/2026', 2)]
+  nulos por columna: {}
+  comercios con nombre/segmento de prueba: 0 []
+  valores con espacios sobrantes: 76
+  ciudades con variantes de escritura: {'bogotadc': {'bogota dc', 'BOGOTA D.C.', 'Bogota D.C.', 'Bogota, D.C.'}, 'guadalajara': {'Guadalajara', 'GUADALAJARA'}, 'queretaro': {'Queretaro', 'QUERETARO'}, 'toluca': {'Toluca', 'TOLUCA'}, 'cali': {'CALI', 'Cali'}, 'ciudaddemexico': {'Ciudad de Mexico', 'CIUDAD DE MEXICO'}, 'cucuta': {'Cucuta', 'CUCUTA'}, 'medellin': {'Medellin', 'MEDELLIN', 'medellin '}, 'merida': {'MERIDA', 'Merida'}, 'bucaramanga': {'Bucaramanga', 'BUCARAMANGA'}, 'monterrey': {'Monterrey', 'MONTERREY'}, 'tijuana': {'TIJUANA', 'Tijuana'}, 'puebla': {'Puebla', 'PUEBLA'}, 'manizales': {'Manizales', 'MANIZALES'}, 'leon': {'LEON', 'Leon'}, 'pasto': {'PASTO', 'Pasto'}, 'barranquilla': {'BARRANQUILLA', 'Barranquilla'}, 'pereira': {'PEREIRA', 'Pereira'}}
+  formatos documento_tributario: [('999999999-9', 1126), ('AAA999999A99', 419), ('AAA999999A9A', 340), ('9999999999', 18), ('999999999', 18), ('999.999.999-9', 17)]
+  duplicados: que columnas difieren: {'identicas': 16}
+  vs anterior: nuevos=7 desaparecen=0
+    cambios crudos por columna={'fecha_afiliacion': 927, 'nombre_comercial': 235, 'ciudad': 227, 'documento_tributario': 176, 'plan_comision': 5, 'region': 4, 'estado': 13, 'segmento': 6}
+    cambios reales (normalizados)={'documento_tributario': 36, 'ciudad': 105, 'plan_comision': 5, 'region': 4, 'estado': 13, 'segmento': 6}; comercios con cambio real=164; solo ruido de formato=1075
+    actualizado_en cambia sin cambio real=0; cambio real sin cambiar actualizado_en=136
+
+[ola_2] snapshot 2026-07-27 (Monday) filas=1983 ids_unicos=1965 ids_duplicados=18
+  columnas: ['comercio_id', 'pais', 'nombre_comercial', 'documento_tributario', 'segmento', 'ciudad', 'region', 'estado', 'plan_comision', 'fecha_afiliacion', 'actualizado_en']
+  pais: Counter({'CO': 1189, 'MX': 794})
+  estado: Counter({'ACTIVO': 1932, 'INACTIVO': 43, 'SUSPENDIDO': 8})
+  segmento: Counter({'Tienda de barrio': 529, 'Abarrotes': 353, 'Papeleria': 276, 'Minimercado': 247, 'Miscelanea': 180, 'Drogueria': 177, 'Farmacia': 128, 'Tienda de conveniencia': 85, 'Supermercado': 8})
+  plan: Counter({'PLAN_BASICO': 1145, 'PLAN_PLUS': 592, 'PLAN_PREMIUM': 246})
+  formato fecha_afiliacion: [('yyyy-MM-dd', 1390), ('yyyyMMdd', 216), ('otro:24/02/2024', 3), ('otro:29/09/2020', 3), ('otro:30/11/2025', 2), ('otro:02/10/2023', 2)]
+  nulos por columna: {}
+  comercios con nombre/segmento de prueba: 0 []
+  valores con espacios sobrantes: 58
+  ciudades con variantes de escritura: {'villavicencio': {'Villavicencio', 'VILLAVICENCIO'}, 'puebla': {'Puebla', 'PUEBLA'}, 'bogotadc': {'bogota dc', 'BOGOTA D.C.', 'Bogota D.C.', 'Bogota, D.C.'}, 'medellin': {'Medellin', 'MEDELLIN', 'medellin '}, 'cali': {'CALI', 'Cali'}, 'leon': {'LEON', 'Leon'}, 'ciudaddemexico': {'Ciudad de Mexico', 'CIUDAD DE MEXICO'}, 'guadalajara': {'Guadalajara', 'GUADALAJARA'}, 'barranquilla': {'Barranquilla', 'BARRANQUILLA'}, 'queretaro': {'Queretaro', 'QUERETARO'}, 'tijuana': {'TIJUANA', 'Tijuana'}, 'pasto': {'PASTO', 'Pasto'}, 'monterrey': {'Monterrey', 'MONTERREY'}, 'ibague': {'IBAGUE', 'Ibague'}, 'bucaramanga': {'Bucaramanga', 'BUCARAMANGA'}, 'cartagena': {'CARTAGENA', 'Cartagena'}, 'merida': {'MERIDA', 'Merida'}}
+  formatos documento_tributario: [('999999999-9', 1123), ('AAA999999A99', 413), ('AAA999999A9A', 336), ('999.999.999-9', 30), ('9999999999', 20), ('999999999', 16)]
+  duplicados: que columnas difieren: {'identicas': 18}
+  vs anterior: nuevos=9 desaparecen=0
+    cambios crudos por columna={'fecha_afiliacion': 933, 'nombre_comercial': 244, 'ciudad': 220, 'documento_tributario': 189, 'estado': 20, 'region': 5, 'plan_comision': 5, 'segmento': 8}
+    cambios reales (normalizados)={'ciudad': 99, 'documento_tributario': 34, 'estado': 20, 'region': 5, 'plan_comision': 5, 'segmento': 8}; comercios con cambio real=162; solo ruido de formato=1108
+    actualizado_en cambia sin cambio real=0; cambio real sin cambiar actualizado_en=124
+
+================================================================================
+COLOMBIA CDC
+================================================================================
+eventos: 98419 por ola: Counter({'ola_2': 50900, 'ola_1': 47519}) lineas malas: {}
+claves de envoltorio: [(('_carga', '_file', '_ola', 'kafka_ts', 'key', 'offset', 'partition', 'topic', 'value'), 98419)]
+tombstones (value null): 129 (0.13%)
+op: Counter({'c': 81260, 'u': 16901, 'd': 129})
+source.snapshot: Counter({'false': 98290})
+topic: Counter({'cxr_co.public.transacciones': 98419})
+source.table: Counter({'transacciones': 98290})
+duplicados exactos por (topic,partition,offset): 1032 (1.05%)
+duplicados por (trx_id,lsn): 1031 (1.05%)
+key.trx_id distinto de after.trx_id: 0
+esquemas de after: 1
+   98161 ('canal_cod', 'codigo_respuesta', 'comercio_id', 'comision', 'created_at', 'documento_cliente', 'estado', 'fecha_trx', 'moneda', 'producto_cod', 'referencia', 'trx_id', 'updated_at', 'valor')
+borrados: 129 ejemplo before: {'trx_id': 81002023} after: None
+tipo fecha_trx: Counter({'int': 98161})
+formato fecha_trx: {'int yyyyMMddHHmmss valido': 98161} ejemplos: []
+diferencia horas fecha_trx - created_at(UTC): [(-5.0, 98161)]
+tipo valor: Counter({'str': 98161}) tipo comision: Counter({'str': 97860, 'NoneType': 301})
+formato valor: [('ok', 98161)]
+formato comision: [('ok', 97860), ('raro:None', 301)]
+moneda: Counter({'COP': 98161})
+estado: Counter({'APROBADA': 75275, 'PENDIENTE': 12139, 'RECHAZADA': 9937, 'REVERSADA': 810})
+codigo_respuesta x estado: [(('APROBADA', '00'), 75275), (('PENDIENTE', 'P0'), 12139), (('RECHAZADA', '91'), 4095), (('RECHAZADA', '51'), 2951), (('RECHAZADA', '05'), 2891), (('REVERSADA', 'R1'), 810)]
+canal_cod: Counter({1: 68950, 2: 19522, 3: 4942, 4: 4747}) no en catalogo: 0
+producto_cod fuera de catalogo CO: Counter({'TST-001': 293})
+comercio_id no presente en ningun snapshot CRM: 13 (1.10%) [10000051, 10000114, 10000165, 10000303, 10000406, 10000446, 10000933, 10000949, 10001108, 10001139]
+comercio_id que esta en CRM como MX: 0
+documento_cliente no nulo: 26293 (26.79%)
+valor negativo=0 valor cero=1828 fuera de limites catalogo=17 (0.02%)
+comision distinta a la esperada por catalogo (por estado): {}
+trx_id distintos: 80410 eventos por trx: Counter({1: 63636, 2: 15700, 3: 1042, 4: 32})
+secuencias de estados mas comunes (ordenado por lsn):
+     56498  c:APROBADA
+     10033  c:PENDIENTE > u:APROBADA
+      7743  c:RECHAZADA
+      2956  c:APROBADA > u:APROBADA
+      1169  c:PENDIENTE > u:RECHAZADA
+       671  c:APROBADA > u:REVERSADA
+       536  c:PENDIENTE > u:APROBADA > u:APROBADA
+       387  c:RECHAZADA > u:RECHAZADA
+        92  c:APROBADA > d:None
+        85  c:PENDIENTE > u:APROBADA > u:REVERSADA
+        79  c:PENDIENTE
+        63  c:PENDIENTE > u:RECHAZADA > u:RECHAZADA
+        32  c:APROBADA > u:APROBADA > u:REVERSADA
+        15  c:RECHAZADA > d:None
+        14  c:PENDIENTE > u:APROBADA > d:None
+         9  c:PENDIENTE > u:PENDIENTE > u:APROBADA
+         6  c:PENDIENTE > u:PENDIENTE
+         6  c:APROBADA > u:REVERSADA > u:REVERSADA
+         5  c:PENDIENTE > u:APROBADA > u:APROBADA > u:REVERSADA
+         3  c:PENDIENTE > u:RECHAZADA > d:None
+trx con >1 evento=16774; orden kafka_ts != lsn: 237; orden offset != lsn: 78; orden updated_at != lsn: 128
+trx sin evento de creacion: 3
+trx en mas de una particion: 0
+
+-- detalle adicional CO --
+comercios CO sin CRM (todos): [10000051, 10000114, 10000165, 10000303, 10000406, 10000446, 10000933, 10000949, 10001108, 10001139, 99990001, 99990002, 99990003]
+eventos de comercios 9999xxxx: Counter({(99990003, 'TST-001'): 100, (99990002, 'TST-001'): 98, (99990001, 'TST-001'): 95})
+TST-001 por comercio: Counter({99990003: 100, 99990002: 98, 99990001: 95})
+comision null por (op, estado, producto): [(('c', 'APROBADA', 'RCD-ENE'), 28), (('c', 'APROBADA', 'RCG-MOV-A'), 21), (('c', 'APROBADA', 'RCG-MOV-B'), 18), (('c', 'APROBADA', 'CB-DEP'), 15), (('c', 'APROBADA', 'RCD-AGU'), 14), (('c', 'APROBADA', 'RCG-DAT'), 11), (('c', 'APROBADA', 'SEG-SOAT'), 8), (('c', 'APROBADA', 'RCD-GAS'), 8), (('c', 'APROBADA', 'CB-RET'), 8), (('c', 'APROBADA', 'PIN-JUE'), 8)]
+valor cero por producto/estado: [(('CB-CSA', 'APROBADA'), 1401), (('CB-CSA', 'PENDIENTE'), 220), (('CB-CSA', 'RECHAZADA'), 196), (('CB-CSA', 'REVERSADA'), 11)]
+fuera de limites (producto, estado, valor): [(('RCD-TEL', 'RECHAZADA', '9999999999.00'), 2), (('RCD-GAS', 'APROBADA', '99999999.00'), 2), (('RCD-TEL', 'APROBADA', '9999999999.00'), 2), (('SEG-SOAT', 'APROBADA', '9999999999.00'), 1), (('CB-DEP', 'RECHAZADA', '1250000000.00'), 1), (('RCG-MOV-B', 'RECHAZADA', '1250000000.00'), 1), (('SEG-SOAT', 'APROBADA', '99999999.00'), 1), (('GIR-ENV', 'RECHAZADA', '9999999999.00'), 1), (('RCG-MOV-A', 'APROBADA', '99999999.00'), 1), (('CB-RET', 'RECHAZADA', '99999999.00'), 1), (('RCD-AGU', 'APROBADA', '99999999.00'), 1), (('RCG-MOV-A', 'APROBADA', '9999999999.00'), 1), (('RCG-MOV-C', 'APROBADA', '99999999.00'), 1), (('RCD-GAS', 'APROBADA', '1250000000.00'), 1)]
+estado final por lsn: Counter({('c', 'APROBADA'): 56498, ('u', 'APROBADA'): 13537, ('c', 'RECHAZADA'): 7743, ('u', 'RECHAZADA'): 1620, ('u', 'REVERSADA'): 799, ('d', None): 128, ('c', 'PENDIENTE'): 79, ('u', 'PENDIENTE'): 6})
+borrados: (estado previo, ola del borrado): {('APROBADA', 'ola_2'): 100, ('APROBADA', 'ola_1'): 7, ('RECHAZADA', 'ola_2'): 19, ('PENDIENTE', 'ola_2'): 2}
+tombstones cuyo trx_id tiene borrado: {True: 129}
+trx con eventos posteriores (lsn) que llegaron en un archivo anterior al create: 42
+trx sin create, detalle: [(81092530, [('u', 'APROBADA', 'ola_2', 'cdc_20260727_1200.jsonl')]), (81099494, [('u', 'APROBADA', 'ola_2', 'cdc_20260731_1200.jsonl')]), (81100103, [('u', 'APROBADA', 'ola_2', 'cdc_20260731_1800.jsonl')])]
+cambios entre eventos con mismo estado (columnas que cambian): [((), 4004)]
+updated_at < created_at: 0
+trx con fecha local != fecha UTC (efecto zona horaria): 18938 (19.29%)
+trx con eventos en ambas olas: 106
+fechas de negocio afectadas por eventos de ola_2 sobre trx de ola_1: [('20260601', 4), ('20260602', 3), ('20260603', 3), ('20260604', 3), ('20260605', 2), ('20260606', 2), ('20260607', 4), ('20260608', 4), ('20260609', 3), ('20260610', 3), ('20260611', 3), ('20260612', 1), ('20260613', 3), ('20260615', 1), ('20260616', 3), ('20260617', 1), ('20260618', 1), ('20260619', 4), ('20260620', 3), ('20260621', 4), ('20260622', 3), ('20260623', 2), ('20260624', 4), ('20260625', 7), ('20260626', 6), ('20260627', 5), ('20260628', 4), ('20260629', 4), ('20260630', 16)]
+ola_2 por (mes fecha_trx, op, estado): [(('202606', 'c', 'APROBADA'), 17), (('202606', 'c', 'PENDIENTE'), 1), (('202606', 'u', 'APROBADA'), 2), (('202606', 'u', 'REVERSADA'), 25), (('202607', 'c', 'APROBADA'), 31368), (('202607', 'c', 'PENDIENTE'), 6268), (('202607', 'c', 'RECHAZADA'), 4276), (('202607', 'u', 'APROBADA'), 7432), (('202607', 'u', 'PENDIENTE'), 7), (('202607', 'u', 'RECHAZADA'), 877), (('202607', 'u', 'REVERSADA'), 383)]
+dias entre fecha_trx y fecha_carga: {'0-1': 97814, '2-7': 240, '>7': 107}
+eventos por dia fecha_trx: [('20260601', 2013), ('20260602', 1461), ('20260603', 1412), ('20260604', 1545), ('20260605', 1753), ('20260606', 1852), ('20260607', 996), ('20260608', 1543), ('20260609', 1461), ('20260610', 1353), ('20260611', 1488), ('20260612', 1748), ('20260613', 1851), ('20260614', 1157), ('20260615', 2074), ('20260616', 1927), ('20260617', 1476), ('20260618', 1493), ('20260619', 1873), ('20260620', 1787), ('20260621', 1114), ('20260622', 1618), ('20260623', 1359), ('20260624', 1436), ('20260625', 1574), ('20260626', 1799), ('20260627', 1804), ('20260628', 1038), ('20260629', 1532), ('20260630', 2013), ('20260701', 1927), ('20260702', 1478), ('20260703', 1832), ('20260704', 1796), ('20260705', 1055), ('20260706', 1522), ('20260707', 1214), ('20260708', 1465), ('20260709', 1554), ('20260710', 1753), ('20260711', 1934), ('20260712', 1116), ('20260713', 1632), ('20260714', 1575), ('20260715', 1965), ('20260716', 2113), ('20260717', 1784), ('20260718', 1944), ('20260719', 1093), ('20260720', 1644), ('20260721', 1467), ('20260722', 1554), ('20260723', 1579), ('20260724', 1683), ('20260725', 1916), ('20260726', 1060), ('20260727', 1547), ('20260728', 1405), ('20260729', 1499), ('20260730', 2109), ('20260731', 2396)]
+archivos por fecha_carga: [('2026-06-01', 1996), ('2026-06-02', 1459), ('2026-06-03', 1409), ('2026-06-04', 1535), ('2026-06-05', 1750), ('2026-06-06', 1840), ('2026-06-07', 1002), ('2026-06-08', 1537), ('2026-06-09', 1464), ('2026-06-10', 1351), ('2026-06-11', 1492), ('2026-06-12', 1746), ('2026-06-13', 1853), ('2026-06-14', 1167), ('2026-06-15', 2071), ('2026-06-16', 1927), ('2026-06-17', 1479), ('2026-06-18', 1490), ('2026-06-19', 1875), ('2026-06-20', 1791), ('2026-06-21', 1120), ('2026-06-22', 1618), ('2026-06-23', 1356), ('2026-06-24', 1439), ('2026-06-25', 1572), ('2026-06-26', 1793), ('2026-06-27', 1804), ('2026-06-28', 1045), ('2026-06-29', 1525), ('2026-06-30', 2013), ('2026-07-01', 1923), ('2026-07-02', 1478), ('2026-07-03', 1827), ('2026-07-04', 1804), ('2026-07-05', 1066), ('2026-07-06', 1522), ('2026-07-07', 1214), ('2026-07-08', 1467), ('2026-07-09', 1554), ('2026-07-10', 1756), ('2026-07-11', 1934), ('2026-07-12', 1121), ('2026-07-13', 1635), ('2026-07-14', 1574), ('2026-07-15', 2182), ('2026-07-16', 2123), ('2026-07-17', 1779), ('2026-07-18', 1943), ('2026-07-19', 1104), ('2026-07-20', 1638), ('2026-07-21', 1470), ('2026-07-22', 1547), ('2026-07-23', 1584), ('2026-07-24', 1678), ('2026-07-25', 1917), ('2026-07-26', 1066), ('2026-07-27', 1554), ('2026-07-28', 1407), ('2026-07-29', 1505), ('2026-07-30', 2105), ('2026-07-31', 2403), ('2026-08-01', 13), ('2026-08-02', 7)]
+
+================================================================================
+MEXICO
+================================================================================
+[ola_1] 2026-06-02 trx_mx_20260601.csv filas=982 trl=OK dias_FECHA_HORA={'01/06/2026': 982} 
+[ola_1] 2026-06-03 trx_mx_20260602.csv filas=754 trl=OK dias_FECHA_HORA={'02/06/2026': 754} 
+[ola_1] 2026-06-04 trx_mx_20260603.csv filas=719 trl=OK dias_FECHA_HORA={'03/06/2026': 719} 
+[ola_1] 2026-06-05 trx_mx_20260604.csv filas=814 trl=OK dias_FECHA_HORA={'04/06/2026': 814} 
+[ola_1] 2026-06-06 trx_mx_20260605.csv filas=872 trl=OK dias_FECHA_HORA={'05/06/2026': 872} 
+[ola_1] 2026-06-07 trx_mx_20260606.csv filas=995 trl=OK dias_FECHA_HORA={'06/06/2026': 995} 
+[ola_1] 2026-06-08 trx_mx_20260607.csv filas=737 trl=OK dias_FECHA_HORA={'07/06/2026': 737} 
+[ola_1] 2026-06-09 trx_mx_20260608.csv filas=811 trl=OK dias_FECHA_HORA={'08/06/2026': 811} 
+[ola_1] 2026-06-10 trx_mx_20260609.csv filas=770 trl=OK dias_FECHA_HORA={'09/06/2026': 770} 
+[ola_1] 2026-06-11 trx_mx_20260610.csv filas=804 trl=OK dias_FECHA_HORA={'10/06/2026': 804} 
+[ola_1] 2026-06-12 trx_mx_20260611.csv filas=761 trl=OK dias_FECHA_HORA={'11/06/2026': 761} 
+[ola_1] 2026-06-13 trx_mx_20260612.csv filas=868 trl=OK dias_FECHA_HORA={'12/06/2026': 868} 
+[ola_1] 2026-06-14 trx_mx_20260613.csv filas=1017 trl=OK dias_FECHA_HORA={'13/06/2026': 1017} 
+[ola_1] 2026-06-15 trx_mx_20260614.csv filas=750 trl=OK dias_FECHA_HORA={'14/06/2026': 750} 
+[ola_1] 2026-06-16 trx_mx_20260615.csv filas=1081 trl=OK dias_FECHA_HORA={'15/06/2026': 1081} 
+[ola_1] 2026-06-17 trx_mx_20260616.csv filas=970 trl=OK dias_FECHA_HORA={'16/06/2026': 970} 
+[ola_1] 2026-06-18 trx_mx_20260617.csv filas=742 trl=OK dias_FECHA_HORA={'17/06/2026': 742} 
+[ola_1] 2026-06-19 trx_mx_20260618.csv filas=837 trl=OK dias_FECHA_HORA={'18/06/2026': 837} 
+[ola_1] 2026-06-20 trx_mx_20260619.csv filas=977 trl=OK dias_FECHA_HORA={'19/06/2026': 977} 
+[ola_1] 2026-06-21 trx_mx_20260620.csv filas=971 trl=OK dias_FECHA_HORA={'20/06/2026': 971} 
+[ola_1] 2026-06-22 trx_mx_20260621.csv filas=683 trl=OK dias_FECHA_HORA={'21/06/2026': 683} 
+[ola_1] 2026-06-23 trx_mx_20260622.csv filas=840 trl=OK dias_FECHA_HORA={'22/06/2026': 840} 
+[ola_1] 2026-06-24 trx_mx_20260623.csv filas=735 trl=OK dias_FECHA_HORA={'23/06/2026': 735} 
+[ola_1] 2026-06-25 trx_mx_20260624.csv filas=833 trl=OK dias_FECHA_HORA={'24/06/2026': 833} 
+[ola_1] 2026-06-26 trx_mx_20260625.csv filas=754 trl=OK dias_FECHA_HORA={'25/06/2026': 754} 
+[ola_1] 2026-06-27 trx_mx_20260626.csv filas=861 trl=OK dias_FECHA_HORA={'26/06/2026': 861} 
+[ola_1] 2026-06-28 trx_mx_20260627.csv filas=993 trl=OK dias_FECHA_HORA={'27/06/2026': 993} 
+[ola_1] 2026-06-29 trx_mx_20260628.csv filas=763 trl=OK dias_FECHA_HORA={'28/06/2026': 763} 
+[ola_1] 2026-06-30 trx_mx_20260629.csv filas=845 trl=OK dias_FECHA_HORA={'29/06/2026': 845} 
+[ola_2] 2026-07-01 trx_mx_20260630.csv filas=1015 trl=OK dias_FECHA_HORA={'30/06/2026': 1015} BOM
+[ola_2] 2026-07-02 trx_mx_20260701.csv filas=1013 trl=OK dias_FECHA_HORA={'01/07/2026': 1013} BOM
+[ola_2] 2026-07-03 trx_mx_20260702.csv filas=774 trl=OK dias_FECHA_HORA={'02/07/2026': 774} BOM
+[ola_2] 2026-07-04 trx_mx_20260703.csv filas=894 trl=OK dias_FECHA_HORA={'03/07/2026': 894} BOM
+[ola_2] 2026-07-05 trx_mx_20260704.csv filas=970 trl=OK dias_FECHA_HORA={'04/07/2026': 970} BOM
+[ola_2] 2026-07-06 trx_mx_20260705.csv filas=717 trl=OK dias_FECHA_HORA={'05/07/2026': 717} BOM
+[ola_2] 2026-07-07 trx_mx_20260706.csv filas=855 trl=OK dias_FECHA_HORA={'06/07/2026': 855} BOM
+[ola_2] 2026-07-08 trx_mx_20260707.csv filas=763 trl=OK dias_FECHA_HORA={'07/07/2026': 763} BOM
+[ola_2] 2026-07-09 trx_mx_20260708.csv filas=782 trl=OK dias_FECHA_HORA={'08/07/2026': 782} BOM
+[ola_2] 2026-07-10 trx_mx_20260709.csv filas=832 trl=OK dias_FECHA_HORA={'09/07/2026': 832} BOM
+[ola_2] 2026-07-11 trx_mx_20260710.csv filas=932 trl=OK dias_FECHA_HORA={'10/07/2026': 932} BOM
+[ola_2] 2026-07-12 trx_mx_20260711.csv filas=1005 trl=OK dias_FECHA_HORA={'11/07/2026': 1005} BOM
+[ola_2] 2026-07-13 trx_mx_20260712.csv filas=748 trl=OK dias_FECHA_HORA={'12/07/2026': 748} BOM
+[ola_2] 2026-07-14 trx_mx_20260713.csv filas=833 trl=OK dias_FECHA_HORA={'13/07/2026': 833} BOM
+[ola_2] 2026-07-15 trx_mx_20260714.csv filas=802 trl=OK dias_FECHA_HORA={'14/07/2026': 802} BOM
+[ola_2] 2026-07-16 trx_mx_20260715.csv filas=1065 trl=DIFF conteo 1065 vs 1065 suma 364950.00 vs 0 dias_FECHA_HORA={'15/07/2026': 1065} 
+[ola_2] 2026-07-17 trx_mx_20260716.csv filas=1103 trl=DIFF conteo 1103 vs 1103 suma 368059.00 vs 0 dias_FECHA_HORA={'16/07/2026': 1103} 
+[ola_2] 2026-07-18 trx_mx_20260717.csv filas=905 trl=DIFF conteo 905 vs 905 suma 312207.50 vs 0 dias_FECHA_HORA={'17/07/2026': 905} 
+[ola_2] 2026-07-19 trx_mx_20260718.csv filas=1029 trl=DIFF conteo 1029 vs 1029 suma 360557.50 vs 0 dias_FECHA_HORA={'18/07/2026': 1029} 
+[ola_2] 2026-07-20 trx_mx_20260719.csv filas=771 trl=DIFF conteo 771 vs 771 suma 234720.50 vs 0 dias_FECHA_HORA={'19/07/2026': 771} 
+[ola_2] 2026-07-21 trx_mx_20260720.csv filas=875 trl=DIFF conteo 875 vs 875 suma 343970.00 vs 0 dias_FECHA_HORA={'20/07/2026': 875} 
+[ola_2] 2026-07-22 trx_mx_20260721.csv filas=795 trl=DIFF conteo 795 vs 795 suma 276668.50 vs 0 dias_FECHA_HORA={'21/07/2026': 795} 
+[ola_2] 2026-07-23 trx_mx_20260722.csv filas=570 trl=DIFF conteo 793 vs 570 suma 288390.50 vs 0 dias_FECHA_HORA={'22/07/2026': 570} 
+[ola_2] 2026-07-24 trx_mx_20260723.csv filas=819 trl=DIFF conteo 819 vs 819 suma 1250105.99 vs 0 dias_FECHA_HORA={'23/07/2026': 819} 
+[ola_2] 2026-07-25 trx_mx_20260724.csv filas=921 trl=DIFF conteo 921 vs 921 suma 316562.50 vs 0 dias_FECHA_HORA={'24/07/2026': 921} 
+[ola_2] 2026-07-26 trx_mx_20260725.csv filas=1045 trl=DIFF conteo 1045 vs 1045 suma 352827.00 vs 0 dias_FECHA_HORA={'25/07/2026': 1045} 
+[ola_2] 2026-07-27 trx_mx_20260726.csv filas=760 trl=DIFF conteo 760 vs 760 suma 254226.00 vs 0 dias_FECHA_HORA={'26/07/2026': 760} 
+[ola_2] 2026-07-28 trx_mx_20260727.csv filas=876 trl=DIFF conteo 876 vs 876 suma 307165.00 vs 0 dias_FECHA_HORA={'27/07/2026': 876} 
+[ola_2] 2026-07-29 trx_mx_20260728.csv filas=802 trl=DIFF conteo 802 vs 802 suma 1239553.49 vs 0 dias_FECHA_HORA={'28/07/2026': 802} 
+[ola_2] 2026-07-30 trx_mx_20260729.csv filas=780 trl=DIFF conteo 780 vs 780 suma 252805.50 vs 0 dias_FECHA_HORA={'29/07/2026': 780} 
+[ola_2] 2026-07-31 trx_mx_20260730.csv filas=1084 trl=DIFF conteo 1084 vs 1084 suma 342016.00 vs 0 dias_FECHA_HORA={'30/07/2026': 1084} 
+[ola_2] 2026-08-01 trx_mx_20260731.csv filas=1212 trl=DIFF conteo 1212 vs 1212 suma 414997.50 vs 0 dias_FECHA_HORA={'2026-07-31': 1212} 
+
+filas MX: 52886
+columnas por fila: Counter({14: 52886})
+ESTATUS: Counter({'APROBADA': 45601, 'RECHAZADA': 4631, 'Aprobada': 1035, 'PENDIENTE': 1013, 'CANCELADA': 429, 'Rechazada': 114, 'approved': 29, 'Pendiente': 24, 'declined': 5, 'Cancelada': 4, 'pending': 1})
+CANAL: Counter({'TPV': 38069, 'APP': 7103, 'App': 3054, 'WS': 2584, 'tpv ': 1564, 'app ': 412, 'ws ': 100}) no en catalogo: 5130
+formato ID_COMERCIO: [('MX-NNNNNN', 50696), ('solo digitos', 1641), ('otro:mx-004002', 45), ('otro:mx-004001', 40), ('otro:mx-004003', 33), ('otro:mx-004477', 6), ('otro:mx-004462', 6), ('otro:mx-004537', 6), ('otro:mx-004152', 4), ('otro:mx-004105', 4)]
+comercios MX no presentes en CRM: 4 (0.50%) ['4130', '4196', '4294', '999999']
+SKU fuera de catalogo: Counter()
+SKU ambiguos (>1 producto): Counter({'400203': 3659})
+formato fechas: [(('FECHA_HORA', 'ok'), 51674), (('FECHA_ACT', 'ok'), 51674), (('FECHA_HORA', 'raro:2026-07-31T17:38:16-'), 2), (('FECHA_ACT', 'raro:2026-07-31T17:38:16-'), 2), (('FECHA_HORA', 'raro:2026-07-31T15:30:21-'), 2), (('FECHA_ACT', 'raro:2026-07-31T15:30:21-'), 2), (('FECHA_HORA', 'raro:2026-07-31T12:32:06-'), 2), (('FECHA_ACT', 'raro:2026-07-31T12:32:06-'), 2), (('FECHA_HORA', 'raro:2026-07-31T10:02:52-'), 2), (('FECHA_ACT', 'raro:2026-07-31T10:02:52-'), 2), (('FECHA_HORA', 'raro:2026-07-31T14:16:46-'), 2), (('FECHA_ACT', 'raro:2026-07-31T14:16:46-'), 2)]
+formato MONTO: [('ok', 37439), ('raro:$100.00', 2555), ('raro:$50.00', 2421), ('raro:$200.00', 1079), ('raro:$20.00', 981), ('raro:$30.00', 868), ('raro:$150.00', 677), ('raro:$300.00', 622), ('raro:$500.00', 432), ('raro:$139.00', 188)]
+formato COMISION: [('ok', 52886)]
+nulos: {'MONTO': 48}
+MONTO fuera de limites: 11 (0.02%) comision distinta a catalogo: {}
+ID_OPERACION distintos: 52477 apariciones por id: Counter({1: 52068, 2: 409})
+ids repetidos dentro del mismo archivo: 409
+ids repetidos con fila identica: 311
+transiciones de ESTATUS para ids repetidos: [('APROBADA > APROBADA', 363), ('RECHAZADA > RECHAZADA', 30), ('PENDIENTE > PENDIENTE', 8), ('Aprobada > Aprobada', 6), ('CANCELADA > CANCELADA', 1), ('Rechazada > Rechazada', 1)]
+ids repetidos con FECHA_HORA distinta: 0 otros campos que cambian: {'ID_COMERCIO': 32, 'CANAL': 74}
+dias entre FECHA_HORA y fecha_carga: [('no parse', 1212), (1, 51674)]
+ola_2 por mes FECHA_HORA: Counter({'07/2026': 26120, '6-07-31': 1212, '06/2026': 1015})
+filas por dia FECHA_HORA: [('20260601', 982), ('20260602', 754), ('20260603', 719), ('20260604', 814), ('20260605', 872), ('20260606', 995), ('20260607', 737), ('20260608', 811), ('20260609', 770), ('20260610', 804), ('20260611', 761), ('20260612', 868), ('20260613', 1017), ('20260614', 750), ('20260615', 1081), ('20260616', 970), ('20260617', 742), ('20260618', 837), ('20260619', 977), ('20260620', 971), ('20260621', 683), ('20260622', 840), ('20260623', 735), ('20260624', 833), ('20260625', 754), ('20260626', 861), ('20260627', 993), ('20260628', 763), ('20260629', 845), ('20260630', 1015), ('20260701', 1013), ('20260702', 774), ('20260703', 894), ('20260704', 970), ('20260705', 717), ('20260706', 855), ('20260707', 763), ('20260708', 782), ('20260709', 832), ('20260710', 932), ('20260711', 1005), ('20260712', 748), ('20260713', 833), ('20260714', 802), ('20260715', 1065), ('20260716', 1103), ('20260717', 905), ('20260718', 1029), ('20260719', 771), ('20260720', 875), ('20260721', 795), ('20260722', 570), ('20260723', 819), ('20260724', 921), ('20260725', 1045), ('20260726', 760), ('20260727', 876), ('20260728', 802), ('20260729', 780), ('20260730', 1084), ('7-316-20', 1212)]
+referencias/PII ejemplo largo: [(10, 29039), (9, 23847)]
+
+-- detalle adicional MX --
+comercios MX sin CRM (todos): ['4130', '4196', '4294', '999999']
+filas de comercios MX sin CRM: 230 (0.43%)
+IDs 9999 o SKU de prueba: [(('MX-999999', '300101'), 50), (('MX-999999', '300102'), 31), (('MX-999999', '400201'), 16), (('MX-999999', '300103'), 15), (('MX-999999', '500301'), 11), (('MX-999999', '400202'), 10), (('MX-999999', '600401'), 8), (('MX-999999', '400203'), 7), (('MX-999999', '500302'), 5), (('MX-999999', '400204'), 4)]
+SKU 400203 por mes: Counter({'06/2026': 1795, '07/2026': 1782, '6-07-31': 82})
+dias de operacion sin archivo: []
+archivos repetidos por dia de operacion: [('20260601', 1), ('20260602', 1), ('20260603', 1)]
+ESTATUS final (ultima aparicion por carga): Counter({'APROBADA': 45238, 'RECHAZADA': 4601, 'Aprobada': 1029, 'PENDIENTE': 1005, 'CANCELADA': 428, 'Rechazada': 113, 'approved': 29, 'Pendiente': 24, 'declined': 5, 'Cancelada': 4, 'pending': 1})
+FECHA_HORA vs archivo (fila fuera del dia del archivo): 1212
+FECHA_ACT < FECHA_HORA: 0
+CANCELADA: dias entre FECHA_HORA y FECHA_ACT: [(0, 371), (1, 58)]
+FIN PERFILADO
