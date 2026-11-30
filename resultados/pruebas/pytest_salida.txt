@@ -1,0 +1,173 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-8.3.3, pluggy-1.7.0
+rootdir: /work
+configfile: pytest.ini
+testpaths: tests
+collected 64 items
+
+tests/test_bloqueo.py .                                                  [  1%]
+tests/test_idempotencia.py ..                                            [  4%]
+tests/test_incremental.py .....................................          [ 62%]
+tests/test_normalizar.py .........                                       [ 76%]
+tests/test_scd2.py ....                                                  [ 82%]
+tests/test_transacciones.py ...........                                  [100%]
+
+==================================== PASSES ====================================
+___________________ test_umbral_bloquea_y_luego_se_recupera ____________________
+---------------------------- Captured stdout setup -----------------------------
+:: loading settings :: url = jar:file:/usr/local/lib/python3.11/site-packages/pyspark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+---------------------------- Captured stderr setup -----------------------------
+Ivy Default Cache set to: /root/.ivy2/cache
+The jars for the packages stored in: /root/.ivy2/jars
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-abceb918-d756-4bb3-82d9-d9a0d8570425;1.0
+	confs: [default]
+	found io.delta#delta-spark_2.12;3.2.1 in central
+	found io.delta#delta-storage;3.2.1 in central
+	found org.antlr#antlr4-runtime;4.9.3 in central
+:: resolution report :: resolve 438ms :: artifacts dl 19ms
+	:: modules in use:
+	io.delta#delta-spark_2.12;3.2.1 from central in [default]
+	io.delta#delta-storage;3.2.1 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   3   |   0   |   0   |   0   ||   3   |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-abceb918-d756-4bb3-82d9-d9a0d8570425
+	confs: [default]
+	0 artifacts copied, 3 already retrieved (0kB/10ms)
+26/11/30 20:57:22 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+----------------------------- Captured stderr call -----------------------------
+[Stage 0:>                                                          (0 + 2) / 2]                                                                                [Stage 2:>                                                          (0 + 1) / 1][Stage 4:>                                                          (0 + 2) / 2]                                                                                [Stage 8:>                                                          (0 + 8) / 8][Stage 8:======================>                                    (3 + 5) / 8]                                                                                [Stage 21:>                                                         (0 + 8) / 8][Stage 21:=======>                                                  (1 + 7) / 8][Stage 21:=============================>                            (4 + 4) / 8]                                                                                [Stage 35:>                                                         (0 + 8) / 8][Stage 35:=======>                                                  (1 + 7) / 8]                                                                                [Stage 49:>                                                         (0 + 8) / 8][Stage 49:=============================>                            (4 + 4) / 8]                                                                                [Stage 63:>                                                         (0 + 8) / 8]                                                                                [Stage 77:==============>                                           (2 + 6) / 8]                                                                                [Stage 224:>                                                        (0 + 2) / 2]                                                                                [Stage 382:========================================>               (8 + 3) / 11]                                                                                [Stage 390:>                                                        (0 + 8) / 8]                                                                                [Stage 397:==============>                                          (2 + 6) / 8]                                                                                [Stage 399:=======>                                                 (1 + 7) / 8]                                                                                [Stage 406:============================>                            (4 + 4) / 8]                                                                                [Stage 408:>                                                        (0 + 8) / 8][Stage 408:============================>                            (4 + 4) / 8]                                                                                [Stage 457:>                                                        (0 + 8) / 8]                                                                                [Stage 475:>                                                        (0 + 8) / 8][Stage 475:=================================================>       (7 + 1) / 8]                                                                                [Stage 1000:=================================>                     (8 + 5) / 13]                                                                                [Stage 1005:>                                                       (0 + 8) / 8]                                                                                [Stage 1013:>                                                       (0 + 2) / 2]                                                                                [Stage 1054:>                                                       (0 + 8) / 8][Stage 1054:=====================>                                  (3 + 5) / 8][Stage 1054:==========================================>             (6 + 2) / 8]                                                                                [Stage 1056:>                                                       (0 + 8) / 8][Stage 1056:=======>                                                (1 + 7) / 8]                                                                                [Stage 1128:>                                                       (0 + 8) / 8][Stage 1128:=================================================>      (7 + 1) / 8]                                                                                [Stage 1143:======>                                                 (1 + 8) / 9][Stage 1143:=================================================>      (8 + 1) / 9]                                                                                [Stage 1160:===============================>                        (5 + 4) / 9]                                                                                [Stage 1262:=======>                                                (1 + 7) / 8][Stage 1262:============================>                           (4 + 4) / 8]                                                                                [Stage 1264:>                                                       (0 + 8) / 8][Stage 1264:==========================================>             (6 + 2) / 8]                                                                                
+------------------------------ Captured log call -------------------------------
+WARNING  pulso.alertas:alertas.py:44 ALERTA CORRIDA_BLOQUEADA_CALIDAD [critica] -> Ingenieria de Datos de guardia (PagerDuty data-oncall + canal #pulso-alertas): mx_transacciones: 1 registros (12.50%) en cuarentena superan el umbral de 5.0% (minimo 1 registros)
+WARNING  pulso.alertas:alertas.py:44 ALERTA DIA_INCOMPLETO [alta] -> Finanzas - cierre y reportes (correo finanzas-cierre + canal #finanzas-datos) | Equipo Plataforma Transaccional MX (canal #mx-plataforma): MX 2026-06-30: se esperaban 3 filas y llegaron 2 (mx/plataforma_transacciones/fecha_carga=2026-07-01/trx_mx_20260630.csv)
+__________________ test_reejecutar_ola_2_no_cambia_resultados __________________
+---------------------------- Captured stderr setup -----------------------------
+[Stage 1283:>                                                       (0 + 8) / 8][Stage 1283:===================================>                    (5 + 3) / 8]                                                                                [Stage 1296:=======>                                                (1 + 7) / 8]                                                                                [Stage 1310:=====================>                                  (3 + 5) / 8]                                                                                [Stage 1324:>                                                       (0 + 8) / 8][Stage 1324:=======>                                                (1 + 7) / 8]                                                                                [Stage 1338:=======>                                                (1 + 7) / 8]                                                                                [Stage 1672:===================================>                    (5 + 3) / 8]                                                                                [Stage 1764:=================================================>      (8 + 1) / 9]                                                                                [Stage 1781:=================================================>      (8 + 1) / 9]                                                                                [Stage 1880:=======>                                                (1 + 7) / 8]                                                                                [Stage 1882:==============>                                         (2 + 6) / 8]                                                                                [Stage 1899:>                                                       (0 + 8) / 8]                                                                                [Stage 1916:==============>                                         (2 + 6) / 8]                                                                                [Stage 1934:=====================>                                  (3 + 5) / 8]                                                                                [Stage 2496:==============>                                         (2 + 6) / 8]                                                                                [Stage 2498:=======>                                                (1 + 7) / 8]                                                                                [Stage 2602:>                                                       (0 + 8) / 8]                                                                                [Stage 2619:========================>                               (4 + 5) / 9]                                                                                [Stage 2762:==============>                                         (2 + 6) / 8][Stage 2762:==========================================>             (6 + 2) / 8]                                                                                [Stage 2764:=======>                                                (1 + 7) / 8]                                                                                
+------------------------------ Captured log setup ------------------------------
+WARNING  pulso.alertas:alertas.py:44 ALERTA CUARENTENA_ELEVADA [media] -> Ingenieria de Datos de guardia (PagerDuty data-oncall + canal #pulso-alertas): mx_transacciones: 1 de 8 registros en cuarentena (12.50 %)
+WARNING  pulso.alertas:alertas.py:44 ALERTA DIA_INCOMPLETO [alta] -> Finanzas - cierre y reportes (correo finanzas-cierre + canal #finanzas-datos) | Equipo Plataforma Transaccional MX (canal #mx-plataforma): MX 2026-06-30: se esperaban 3 filas y llegaron 2 (mx/plataforma_transacciones/fecha_carga=2026-07-01/trx_mx_20260630.csv)
+WARNING  pulso.alertas:alertas.py:44 ALERTA CIFRAS_PUBLICADAS_CAMBIARON [alta] -> Finanzas - cierre y reportes (correo finanzas-cierre + canal #finanzas-datos): 1 dia/pais ya publicados cambiaron: -1 trx efectivas, +1 reversadas, -10,000.00 de valor local. 2026-06-01 CO: -1 efectivas (+1 reversadas)
+----------------------------- Captured stderr call -----------------------------
+[Stage 3223:>                                                       (0 + 8) / 8]                                                                                [Stage 3240:=================================================>      (8 + 1) / 9]                                                                                [Stage 3259:=================================================>      (8 + 1) / 9]                                                                                [Stage 3307:>                                                       (0 + 2) / 2]                                                                                
+__________________ test_reproceso_total_da_el_mismo_resultado __________________
+----------------------------- Captured stderr call -----------------------------
+[Stage 3721:==========================================>             (6 + 2) / 8]                                                                                [Stage 3728:============================>                           (4 + 4) / 8]                                                                                [Stage 3823:==========================================>             (6 + 2) / 8]                                                                                [Stage 3840:=================================================>      (8 + 1) / 9]                                                                                [Stage 3980:>                                                       (0 + 8) / 8]                                                                                [Stage 3982:==============>                                         (2 + 6) / 8]                                                                                
+------------------------------ Captured log call -------------------------------
+WARNING  pulso.alertas:alertas.py:44 ALERTA DIA_INCOMPLETO [alta] -> Finanzas - cierre y reportes (correo finanzas-cierre + canal #finanzas-datos) | Equipo Plataforma Transaccional MX (canal #mx-plataforma): MX 2026-06-30: se esperaban 3 filas y llegaron 2 (mx/plataforma_transacciones/fecha_carga=2026-07-01/trx_mx_20260630.csv)
+WARNING  pulso.alertas:alertas.py:44 ALERTA CUARENTENA_ELEVADA [media] -> Ingenieria de Datos de guardia (PagerDuty data-oncall + canal #pulso-alertas): mx_transacciones: 1 de 10 registros en cuarentena (10.00 %)
+________ test_incremental_igual_a_carga_completa[silver-transacciones] _________
+---------------------------- Captured stderr setup -----------------------------
+[Stage 4036:===================================>                    (5 + 3) / 8]                                                                                [Stage 4063:>                                                       (0 + 8) / 8]                                                                                [Stage 4077:=================================================>      (7 + 1) / 8]                                                                                [Stage 4091:===================================>                    (5 + 3) / 8]                                                                                [Stage 4105:=====================>                                  (3 + 5) / 8]                                                                                [Stage 4425:=================================================>      (7 + 1) / 8]                                                                                [Stage 4427:>                                                       (0 + 8) / 8][Stage 4427:===================================>                    (5 + 3) / 8]                                                                                [Stage 4502:>                                                       (0 + 8) / 8][Stage 4502:==========================================>             (6 + 2) / 8]                                                                                [Stage 4517:======>                                                 (1 + 8) / 9][Stage 4517:==================>                                     (3 + 6) / 9][Stage 4517:=================================================>      (8 + 1) / 9]                                                                                [Stage 4534:=================================================>      (8 + 1) / 9]                                                                                [Stage 4635:>                                                       (0 + 8) / 8]                                                                                [Stage 4669:=====================>                                  (3 + 5) / 8]                                                                                [Stage 4687:=================================================>      (7 + 1) / 8]                                                                                [Stage 5200:>                                                       (0 + 8) / 8]                                                                                [Stage 5251:=====================>                                  (3 + 5) / 8]                                                                                [Stage 5372:>                                                       (0 + 8) / 9][Stage 5372:===============================>                        (5 + 4) / 9]                                                                                [Stage 5391:===============================>                        (5 + 4) / 9]                                                                                [Stage 5517:=======>                                                (1 + 7) / 8]                                                                                [Stage 5568:=====================>                                  (3 + 5) / 8]                                                                                [Stage 5582:=================================================>      (7 + 1) / 8]                                                                                [Stage 5596:==============>                                         (2 + 6) / 8]                                                                                [Stage 5663:>                                                       (0 + 8) / 8][Stage 5663:==============>                                         (2 + 6) / 8]                                                                                [Stage 5986:==============>                                         (2 + 6) / 8]                                                                                [Stage 6085:========================>                               (4 + 5) / 9]                                                                                [Stage 6102:========================>                               (4 + 5) / 9]                                                                                [Stage 6202:=================================================>      (7 + 1) / 8]                                                                                [Stage 6204:============================>                           (4 + 4) / 8]                                                                                
+------------------------------ Captured log setup ------------------------------
+WARNING  pulso.alertas:alertas.py:44 ALERTA CUARENTENA_ELEVADA [media] -> Ingenieria de Datos de guardia (PagerDuty data-oncall + canal #pulso-alertas): mx_transacciones: 1 de 8 registros en cuarentena (12.50 %)
+WARNING  pulso.alertas:alertas.py:44 ALERTA DIA_INCOMPLETO [alta] -> Finanzas - cierre y reportes (correo finanzas-cierre + canal #finanzas-datos) | Equipo Plataforma Transaccional MX (canal #mx-plataforma): MX 2026-06-30: se esperaban 3 filas y llegaron 2 (mx/plataforma_transacciones/fecha_carga=2026-07-01/trx_mx_20260630.csv)
+WARNING  pulso.alertas:alertas.py:44 ALERTA CIFRAS_PUBLICADAS_CAMBIARON [alta] -> Finanzas - cierre y reportes (correo finanzas-cierre + canal #finanzas-datos): 1 dia/pais ya publicados cambiaron: -1 trx efectivas, +1 reversadas, -10,000.00 de valor local. 2026-06-01 CO: -1 efectivas (+1 reversadas)
+WARNING  pulso.alertas:alertas.py:44 ALERTA DIA_INCOMPLETO [alta] -> Finanzas - cierre y reportes (correo finanzas-cierre + canal #finanzas-datos) | Equipo Plataforma Transaccional MX (canal #mx-plataforma): MX 2026-06-30: se esperaban 3 filas y llegaron 2 (mx/plataforma_transacciones/fecha_carga=2026-07-01/trx_mx_20260630.csv)
+WARNING  pulso.alertas:alertas.py:44 ALERTA CUARENTENA_ELEVADA [media] -> Ingenieria de Datos de guardia (PagerDuty data-oncall + canal #pulso-alertas): mx_transacciones: 1 de 10 registros en cuarentena (10.00 %)
+____________ test_snapshots_identicos_o_con_mayusculas_no_versionan ____________
+----------------------------- Captured stderr call -----------------------------
+[Stage 6403:==============>                                         (2 + 6) / 8][Stage 6404:==>             (1 + 7) / 8][Stage 6405:>               (0 + 1) / 8][Stage 6404:======>         (3 + 5) / 8][Stage 6405:>               (0 + 3) / 8][Stage 6405:==============>                                         (2 + 6) / 8]                                                                                
+__________________ test_cambio_y_regreso_crea_tres_versiones ___________________
+----------------------------- Captured stderr call -----------------------------
+[Stage 6415:==========>     (5 + 3) / 8][Stage 6416:>               (0 + 5) / 8][Stage 6416:>               (0 + 8) / 8][Stage 6417:>               (0 + 0) / 8][Stage 6416:======>         (3 + 5) / 8][Stage 6417:>               (0 + 3) / 8][Stage 6416:==============> (7 + 1) / 8][Stage 6417:>               (0 + 7) / 8][Stage 6417:=====================>                                  (3 + 5) / 8]                                                                                
+___________ test_sin_actualizado_en_confiable_usa_fecha_del_snapshot ___________
+----------------------------- Captured stderr call -----------------------------
+[Stage 6425:>               (0 + 8) / 8][Stage 6426:>               (0 + 0) / 8][Stage 6426:>                                                       (0 + 8) / 8]                                                                                
+_________________________________ test_resumen _________________________________
+----------------------------- Captured stderr call -----------------------------
+[Stage 6434:==========>     (5 + 3) / 8][Stage 6435:>               (0 + 5) / 8]                                                                                
+______________ test_co_ordena_por_lsn_no_por_llegada_ni_kafka_ts _______________
+----------------------------- Captured stderr call -----------------------------
+[Stage 6449:======>        (7 + 8) / 16][Stage 6450:>              (0 + 0) / 16][Stage 6449:(12 + 4) / 16][Stage 6450:>(0 + 4) / 16][Stage 6451:>(0 + 0) / 16][Stage 6449:(15 + 1) / 16][Stage 6450:>(2 + 7) / 16][Stage 6451:>(0 + 0) / 16][Stage 6450:===>           (4 + 8) / 16][Stage 6451:>              (0 + 0) / 16][Stage 6450:========>      (9 + 7) / 16][Stage 6451:>              (0 + 2) / 16][Stage 6450:========>     (10 + 6) / 16][Stage 6451:>              (0 + 2) / 16][Stage 6450:=============>(15 + 1) / 16][Stage 6451:>              (1 + 7) / 16][Stage 6451:=>             (2 + 8) / 16][Stage 6453:>               (0 + 0) / 1][Stage 6451:======>        (7 + 8) / 16][Stage 6453:>               (0 + 0) / 1][Stage 6451:=====================================>                (11 + 5) / 16]                                                                                
+_______________________ test_co_duplicados_y_tombstones ________________________
+----------------------------- Captured stderr call -----------------------------
+[Stage 6477:======>         (3 + 5) / 8][Stage 6478:>               (0 + 3) / 8][Stage 6477:============>   (6 + 2) / 8][Stage 6478:>               (0 + 6) / 8][Stage 6478:=====================>                                  (3 + 5) / 8]                                                                                
+___________ test_co_borrado_conserva_ultimo_estado_y_marca_eliminada ___________
+----------------------------- Captured stderr call -----------------------------
+[Stage 6495:>               (0 + 8) / 8][Stage 6496:>               (0 + 0) / 8][Stage 6495:========>       (4 + 4) / 8][Stage 6496:>               (0 + 4) / 8][Stage 6495:==========>     (5 + 3) / 8][Stage 6496:==>             (1 + 5) / 8][Stage 6496:============================>                           (4 + 4) / 8]                                                                                
+________________ test_co_solo_borrado_sin_estado_no_se_publica _________________
+----------------------------- Captured stderr call -----------------------------
+[Stage 6513:>               (0 + 8) / 8][Stage 6514:>               (0 + 0) / 8][Stage 6513:============>   (6 + 2) / 8][Stage 6514:>               (0 + 6) / 8][Stage 6514:==============>                                         (2 + 6) / 8]                                                                                
+_____________________ test_co_fecha_negocio_local_y_tipos ______________________
+----------------------------- Captured stderr call -----------------------------
+[Stage 6528:====>           (2 + 6) / 8][Stage 6529:>               (0 + 2) / 8][Stage 6528:========>       (4 + 4) / 8][Stage 6529:>               (0 + 4) / 8][Stage 6528:==========>     (5 + 3) / 8][Stage 6529:====>           (2 + 5) / 8][Stage 6529:===================================>                    (5 + 3) / 8]                                                                                
+________________________ test_mx_bom_trailer_y_formatos ________________________
+----------------------------- Captured stderr call -----------------------------
+[Stage 6547:========>       (4 + 4) / 8][Stage 6548:>               (0 + 4) / 8][Stage 6547:=>(4 + 4) / 8][Stage 6548:> (0 + 4) / 8][Stage 6549:> (0 + 0) / 8][Stage 6548:======>         (3 + 5) / 8][Stage 6549:>               (0 + 3) / 8][Stage 6548:========>       (4 + 4) / 8][Stage 6549:>               (0 + 4) / 8]                                                                                
+__________________ test_mx_estado_vigente_y_sku_por_vigencia ___________________
+----------------------------- Captured stderr call -----------------------------
+[Stage 6562:=====================>                                  (3 + 5) / 8][Stage 6562:============>   (6 + 2) / 8][Stage 6563:>               (0 + 6) / 8][Stage 6563:============================>                           (4 + 4) / 8]                                                                                
+------------ generated xml file: /work/resultados/pruebas/junit.xml ------------
+=========================== short test summary info ============================
+PASSED tests/test_bloqueo.py::test_umbral_bloquea_y_luego_se_recupera
+PASSED tests/test_idempotencia.py::test_reejecutar_ola_2_no_cambia_resultados
+PASSED tests/test_idempotencia.py::test_reproceso_total_da_el_mismo_resultado
+PASSED tests/test_incremental.py::test_incremental_igual_a_carga_completa[silver-transacciones]
+PASSED tests/test_incremental.py::test_incremental_igual_a_carga_completa[gold-ventas_diarias]
+PASSED tests/test_incremental.py::test_incremental_igual_a_carga_completa[gold-ventas_mensual]
+PASSED tests/test_incremental.py::test_incremental_igual_a_carga_completa[gold-fact_transacciones]
+PASSED tests/test_incremental.py::test_incremental_igual_a_carga_completa[gold-dim_comercio]
+PASSED tests/test_incremental.py::test_incremental_igual_a_carga_completa[gold-dim_producto]
+PASSED tests/test_incremental.py::test_incremental_igual_a_carga_completa[gold-dim_fecha]
+PASSED tests/test_incremental.py::test_incremental_igual_a_carga_completa[gold-completitud_carga]
+PASSED tests/test_incremental.py::test_se_ejecutaron_dos_corridas_vs_una
+PASSED tests/test_incremental.py::test_segunda_corrida_fue_incremental
+PASSED tests/test_incremental.py::test_casos_borde[CO-1-esperado0]
+PASSED tests/test_incremental.py::test_casos_borde[CO-2-esperado1]
+PASSED tests/test_incremental.py::test_casos_borde[CO-3-esperado2]
+PASSED tests/test_incremental.py::test_casos_borde[CO-4-esperado3]
+PASSED tests/test_incremental.py::test_casos_borde[CO-5-esperado4]
+PASSED tests/test_incremental.py::test_casos_borde[CO-6-esperado5]
+PASSED tests/test_incremental.py::test_casos_borde[CO-7-esperado6]
+PASSED tests/test_incremental.py::test_casos_borde[CO-8-esperado7]
+PASSED tests/test_incremental.py::test_casos_borde[CO-9-esperado8]
+PASSED tests/test_incremental.py::test_casos_borde[CO-10-esperado9]
+PASSED tests/test_incremental.py::test_casos_borde[CO-11-esperado10]
+PASSED tests/test_incremental.py::test_casos_borde[MX-101-esperado11]
+PASSED tests/test_incremental.py::test_casos_borde[MX-102-esperado12]
+PASSED tests/test_incremental.py::test_casos_borde[MX-103-esperado13]
+PASSED tests/test_incremental.py::test_casos_borde[MX-105-esperado14]
+PASSED tests/test_incremental.py::test_casos_borde[MX-106-esperado15]
+PASSED tests/test_incremental.py::test_casos_borde[MX-200-esperado16]
+PASSED tests/test_incremental.py::test_casos_borde[MX-201-esperado17]
+PASSED tests/test_incremental.py::test_cuarentena[MX-104]
+PASSED tests/test_incremental.py::test_reverso_tardio_recalcula_solo_su_fecha
+PASSED tests/test_incremental.py::test_scd2_ruido_de_formato_no_crea_versiones
+PASSED tests/test_incremental.py::test_scd2_cambio_real_crea_version_con_vigencia_de_actualizado_en
+PASSED tests/test_incremental.py::test_scd2_atributos_al_momento_vs_actuales
+PASSED tests/test_incremental.py::test_scd2_comercio_sin_crm_es_inferido_y_comercio_tardio_no
+PASSED tests/test_incremental.py::test_alertas_de_la_segunda_corrida
+PASSED tests/test_incremental.py::test_bitacora_por_fuente
+PASSED tests/test_incremental.py::test_dia_incompleto_mx
+PASSED tests/test_normalizar.py::test_decimal_texto_tolera_moneda_y_miles
+PASSED tests/test_normalizar.py::test_fecha_multiformato
+PASSED tests/test_normalizar.py::test_hora_local_mx_formato_local_e_iso_con_offset
+PASSED tests/test_normalizar.py::test_texto_clave[Bogota, D.C.-BOGOTA DC]
+PASSED tests/test_normalizar.py::test_texto_clave[  medellin -MEDELLIN]
+PASSED tests/test_normalizar.py::test_texto_clave[Cd. de M\xe9xico-CD DE MEXICO]
+PASSED tests/test_normalizar.py::test_texto_clave[Ciudad   de Mexico-CIUDAD DE MEXICO]
+PASSED tests/test_normalizar.py::test_homologar_devuelve_nulo_si_no_existe
+PASSED tests/test_normalizar.py::test_hash_pii
+PASSED tests/test_scd2.py::test_snapshots_identicos_o_con_mayusculas_no_versionan
+PASSED tests/test_scd2.py::test_cambio_y_regreso_crea_tres_versiones
+PASSED tests/test_scd2.py::test_sin_actualizado_en_confiable_usa_fecha_del_snapshot
+PASSED tests/test_scd2.py::test_resumen
+PASSED tests/test_transacciones.py::test_co_ordena_por_lsn_no_por_llegada_ni_kafka_ts
+PASSED tests/test_transacciones.py::test_co_duplicados_y_tombstones
+PASSED tests/test_transacciones.py::test_co_borrado_conserva_ultimo_estado_y_marca_eliminada
+PASSED tests/test_transacciones.py::test_co_solo_borrado_sin_estado_no_se_publica
+PASSED tests/test_transacciones.py::test_co_fecha_negocio_local_y_tipos
+PASSED tests/test_transacciones.py::test_co_linea_ilegible_queda_sin_trx_id
+PASSED tests/test_transacciones.py::test_mx_bom_trailer_y_formatos
+PASSED tests/test_transacciones.py::test_mx_estado_vigente_y_sku_por_vigencia
+PASSED tests/test_transacciones.py::test_mx_estatus_fuera_de_diccionario_queda_nulo
+PASSED tests/test_transacciones.py::test_homologacion_lineas_mx_a_taxonomia
+PASSED tests/test_transacciones.py::test_crm_normaliza_ruido_de_formato
+======================== 64 passed in 808.08s (0:13:28) ========================

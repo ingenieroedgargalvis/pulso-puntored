@@ -1,0 +1,15 @@
+pais,segmento,ingreso_segmento_al_momento,ingreso_segmento_actual,diferencia,trx_que_cambiaron_de_segmento
+CO,Drogueria,5858147.00,6115356.50,257209.50,12
+CO,Minimercado,7321817.00,7056908.50,-264908.50,160
+CO,Miscelanea,3046703.50,3067993.50,21290.00,4
+CO,NO IDENTIFICADO,244488.50,244488.50,0.00,0
+CO,Papeleria,3305137.00,3335491.50,30354.50,12
+CO,Supermercado,9190078.50,9190078.50,0.00,0
+CO,Tienda de barrio,15937272.50,15893327.00,-43945.50,81
+MX,Abarrotes,61518.23,61300.51,-217.72,72
+MX,Farmacia,24296.67,24359.57,62.90,5
+MX,Miscelanea,12075.51,12173.20,97.69,0
+MX,NO IDENTIFICADO,470.49,470.49,0.00,0
+MX,Papeleria,25739.80,25796.93,57.13,60
+MX,Supermercado,35738.72,35738.72,0.00,0
+MX,Tienda de conveniencia,16831.21,16831.21,0.00,0

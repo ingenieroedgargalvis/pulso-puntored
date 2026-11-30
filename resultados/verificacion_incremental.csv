@@ -1,0 +1,7 @@
+tabla,filas_incremental,filas_completa,filas_solo_incremental,filas_solo_completa,iguales
+silver.transacciones,132839,132839,0,0,True
+gold.ventas_diarias,671,671,0,0,True
+gold.ventas_mensual,4,4,0,0,True
+gold.fact_transacciones,132839,132839,0,0,True
+gold.dim_comercio,2193,2193,0,0,True
+gold.completitud_carga,1,1,0,0,True
