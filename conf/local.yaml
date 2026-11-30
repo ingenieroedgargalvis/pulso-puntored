@@ -1,0 +1,9 @@
+entorno: local
+landing_root: /work/dataset_pulso_ESENCIAL-2026   # en Databricks: s3://ptr-datalake-landing-prd
+storage:
+  formato: delta
+  bronze: /work/data/bronze     # en Databricks: catalogo ptr_bronze
+  silver: /work/data/silver     # en Databricks: catalogo ptr_silver
+  gold: /work/data/gold         # en Databricks: catalogo ptr_gold
+  control: /work/data/control   # bitacora, cuarentena, archivos procesados
+resultados_dir: /work/resultados

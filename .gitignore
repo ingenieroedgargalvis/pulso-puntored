@@ -1,0 +1,12 @@
+dataset_pulso_ESENCIAL-2026/
+*.zip
+Prueba_Tecnica*.pdf
+pdf.txt
+*.log
+data/
+spark-warehouse/
+metastore_db/
+derby.log
+__pycache__/
+.pytest_cache/
+.venv/

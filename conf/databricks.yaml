@@ -1,0 +1,9 @@
+entorno: databricks
+landing_root: s3://ptr-datalake-landing-prd   # ajustar al bucket real de la cuenta de prueba
+storage:
+  formato: delta
+  bronze: ptr_bronze
+  silver: ptr_silver
+  gold: ptr_gold
+  control: ptr_control
+resultados_dir: /Volumes/ptr_gold/default/resultados
