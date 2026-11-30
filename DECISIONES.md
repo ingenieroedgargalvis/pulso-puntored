@@ -137,6 +137,11 @@ hace anos. Candidatos a gestion comercial (inactividad) o a revisar si el estado
   al CRM en julio aparecian como "sin CRM" (2.038 trx marcadas vs 600 reales). Se detecto al contrastar el
   conteo de la regla `TRX_COMERCIO_SIN_CRM` con el perfilado. Las cifras de gold no estaban afectadas (no usan
   esa bandera). Correccion: `spark.catalog.clearCache()` al inicio y fin de silver y de cada corrida.
+- **Dos corridas simultaneas.** Dos procesos del pipeline escribieron a la vez sobre el mismo volumen local:
+  `ConcurrentAppendException` de Delta y una tabla de control a medio crear. Delta protege cada commit, pero no
+  coordina un pipeline completo. Correccion: candado de corrida en `storage_root` (local); en Databricks el
+  Job se configura con `max_concurrent_runs = 1`. Ademas, si la bitacora falla al guardar, ya no oculta el
+  error original.
 
 ## Supuestos
 - S-01. La landing de cada ola contiene solo lo que llego en su ventana; los archivos no se modifican despues de llegar.

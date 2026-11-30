@@ -74,9 +74,38 @@ class Bitacora:
             raise
 
     def guardar(self):
-        if self.filas:
+        """Se llama en un finally: si falla, se registra en el log sin ocultar el error original de la corrida."""
+        if not self.filas:
+            return
+        try:
             df = self.cat.spark.createDataFrame(self.filas, ESQUEMA_BITACORA)
             self.cat.escribir(df, "control", "bitacora_corridas", modo="append")
+        except Exception:
+            log.exception("no se pudo guardar la bitacora de %s; filas: %s", self.id_corrida, self.filas)
+
+
+@contextmanager
+def candado(cfg):
+    """Evita dos corridas simultaneas sobre las mismas tablas locales (Delta no lo impide y dos escritores
+    concurrentes pueden dejar tablas a medio crear). En Databricks lo garantiza el Job con
+    max_concurrent_runs = 1, por eso aqui solo aplica en local."""
+    if not cfg.es_local:
+        yield
+        return
+    import os
+    os.makedirs(cfg.storage_root, exist_ok=True)
+    ruta = os.path.join(cfg.storage_root, "_corrida_en_curso.lock")
+    try:
+        fd = os.open(ruta, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+    except FileExistsError:
+        raise CorridaBloqueada(
+            f"ya hay una corrida en curso ({ruta}). Si no es asi (la anterior se interrumpio), borre el archivo.")
+    try:
+        os.write(fd, f"{os.getpid()} {_ahora():%Y-%m-%dT%H:%M:%S}".encode())
+        os.close(fd)
+        yield
+    finally:
+        os.remove(ruta)
 
 
 def verificar_umbrales(cat: Catalogo) -> list:
@@ -157,14 +186,15 @@ def main(argv=None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s",
                         stream=sys.stdout)
     cfg = config.cargar(a.entorno)
-    spark = obtener_spark(cfg)
-    cat = Catalogo(spark, cfg)
-    cat.preparar()
-    olas = a.ola or olas_disponibles(cat)
-    log.info("entorno=%s olas=%s", cfg.entorno, olas)
     try:
-        for ola in olas:
-            procesar_ola(cat, ola, exportar_resultados=not a.sin_exportar)
+        with candado(cfg):
+            spark = obtener_spark(cfg)
+            cat = Catalogo(spark, cfg)
+            cat.preparar()
+            olas = a.ola or olas_disponibles(cat)
+            log.info("entorno=%s olas=%s", cfg.entorno, olas)
+            for ola in olas:
+                procesar_ola(cat, ola, exportar_resultados=not a.sin_exportar)
     except CorridaBloqueada as e:
         log.error("CORRIDA BLOQUEADA: %s", e)
         return 2

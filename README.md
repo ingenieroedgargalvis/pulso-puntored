@@ -57,8 +57,14 @@ Parámetros: `--ola <nombre>` (repetible) · `--todas` · `--entorno local|datab
 
 **Empezar de cero** (borra las tablas Delta locales, no toca la landing):
 ```bash
-docker compose down -v        # elimina los volúmenes pulso-data y pulso-ivy
+docker compose down -v --remove-orphans   # elimina contenedores del proyecto y los volúmenes pulso-data y pulso-ivy
 ```
+
+**Solución de problemas**
+- `CorridaBloqueada: ya hay una corrida en curso`: hay otra ejecución activa (`docker ps`). Si una corrida
+  anterior se interrumpió a la fuerza, borrar el candado:
+  `docker compose run --rm pulso rm /work/data/_corrida_en_curso.lock`.
+- `volume is in use` al borrar el volumen: hay un contenedor del proyecto vivo; `docker compose down -v --remove-orphans`.
 
 ### Qué hace una corrida
 1. **bronze**: ingiere solo los archivos que no están en `control.archivos_ingestados`.
