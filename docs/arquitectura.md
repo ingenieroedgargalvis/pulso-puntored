@@ -62,6 +62,8 @@ flowchart LR
 | Capa | Tablas | Grano / llave | Regla de la casa |
 |---|---|---|---|
 | bronze | `co_transacciones_cdc`, `mx_transacciones` (linea cruda); `crm_comercios`, `cat_*` (texto) | una fila por linea/fila de archivo; `_archivo` + `_hash_linea` | Fiel a la fuente con `_archivo`, `_fecha_carga`, `_ola`, `_id_corrida`, `_ingestado_en`. Reconstruye todo lo de abajo |
+| silver | `co_eventos` | (`trx_id`, `lsn`) | Cambios CDC unicos (sin tombstones ni duplicados de entrega): base del recalculo incremental |
+| silver | `mx_registros` | (`_archivo`, `_hash_linea`) | Lineas MX tipadas y normalizadas: base del recalculo incremental |
 | silver | `transacciones` | una fila por transaccion; `transaccion_id` = `<pais>-<id_origen>` | Tipos correctos (DECIMAL, DATE, TIMESTAMP), fecha de negocio local, estados/canal/linea homologados, deduplicado |
 | silver | `comercios_snapshot` | (`pais`, `comercio_id`, `snapshot_fecha`) | CRM normalizado (ciudad canonica, NIT sin DV, fechas) |
 | silver | `comercios` | (`pais`, `comercio_id`) | Ultimo snapshot del comercio |
@@ -69,7 +71,23 @@ flowchart LR
 | gold | `ventas_diarias` | (`fecha_negocio`, `pais`, `linea_negocio_corporativa`) | Cifras oficiales: excluye pruebas, montos fuera de limites y borradas |
 | gold | `ventas_mensual` | (`mes`, `pais`) | Agregado de `ventas_diarias` |
 | gold | `completitud_carga` | (`fecha_negocio`, `pais`, `archivo`) | Dias publicados con informacion incompleta |
-| control | `archivos_ingestados`, `cuarentena`, `calidad_corridas`, `validacion_archivos_mx`, `bitacora_corridas` | — | Operacion del pipeline |
+| gold | `fact_transacciones` + `dim_fecha`, `dim_pais`, `dim_comercio`, `dim_producto`, `dim_canal` | transaccion | Modelo estrella (`docs/modelo_dimensional.md`) |
+| control | `archivos_ingestados`, `archivos_procesados_silver`, `cuarentena`, `calidad_corridas`, `validacion_archivos_mx`, `bitacora_corridas` | — | Operacion del pipeline |
+
+## Corrida incremental
+
+```mermaid
+flowchart TB
+  A["archivos nuevos en la landing"] -->|"no estan en control.archivos_ingestados"| B["bronze (append)"]
+  B -->|"no estan en control.archivos_procesados_silver"| C["lote de la corrida"]
+  C --> D["silver.co_eventos / silver.mx_registros<br/>MERGE insert-if-not-exists"]
+  D --> E["llaves afectadas = trx del lote"]
+  E --> F["estado vigente con TODOS sus cambios"]
+  F --> G["calidad: validos / cuarentena"]
+  G -->|"MERGE: update / insert / delete"| H["silver.transacciones"]
+  H --> I["fechas afectadas (anterior y nueva)"]
+  I -->|"replaceWhere fecha_negocio IN (...)"| J["gold.ventas_diarias / gold.fact_transacciones"]
+```
 
 ## Organizacion fisica
 - Formato Delta en todas las capas.

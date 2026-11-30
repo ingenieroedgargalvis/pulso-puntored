@@ -30,11 +30,16 @@ tipos: Counter({'solo falta DV': 244})
 comercios cuya ciudad oscila A->B->A: 284
 actualizado_en vs cambio en ('estado', 'plan_comision', 'segmento', 'region') : {('sin_cambio_duro', 'ts_igual'): 15267, ('cambio_duro', 'ts_cambia'): 163}
 cuando actualizado_en cambia, cae entre los dos snapshots: {True: 163}
-ejemplo de historia de un comercio: (valores omitidos por confidencialidad)
+ejemplo de historia de un comercio (valores omitidos por confidencialidad; patron observado):
+   9 snapshots; segmento cambia una vez (Minimercado -> Papeleria) y actualizado_en se mueve a la semana del cambio;
+   fecha_afiliacion alterna entre dd/MM/yyyy y yyyy-MM-dd y la ciudad entre 'Bogota D.C.' y 'Bogota, D.C.' sin cambiar actualizado_en.
 
 comercios nuevos por snapshot (primera aparicion): [('2026-06-01', 1910), ('2026-06-08', 3), ('2026-06-15', 2), ('2026-06-22', 2), ('2026-06-29', 12), ('2026-07-06', 12), ('2026-07-13', 8), ('2026-07-20', 7), ('2026-07-27', 9)]
 
 === MX: duplicados de ID_OPERACION dentro del archivo (no identicos) ===
+(valores omitidos por confidencialidad) en las 8 primeras parejas revisadas, las dos filas solo difieren en formato:
+   ID_COMERCIO 'MX-NNNNNN' vs 'mx-NNNNNN' vs solo digitos (3 casos) y CANAL 'APP'/'App'/'tpv ' (5 casos);
+   monto y estatus identicos -> se deduplican despues de normalizar.
 
 === MX: MONTO nulo ===
 [(('APROBADA', '300102', '202607'), 6), (('APROBADA', '300101', '202606'), 5), (('APROBADA', '300102', '202606'), 5), (('APROBADA', '300101', '202607'), 4), (('APROBADA', '400201', '202606'), 3), (('APROBADA', '500301', '202606'), 3), (('APROBADA', '400203', '202607'), 3), (('APROBADA', '600401', '202606'), 2), (('APROBADA', '400204', '202606'), 2), (('APROBADA', '400204', '202607'), 2), (('APROBADA', '400201', '202607'), 2), (('RECHAZADA', '500301', '202606'), 1), (('PENDIENTE', '400202', '202606'), 1), (('RECHAZADA', '300103', '202606'), 1), (('APROBADA', '300103', '202606'), 1)]

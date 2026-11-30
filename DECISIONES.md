@@ -90,6 +90,179 @@ Las cifras de los hallazgos se mantienen en silver (con banderas) en lugar de bo
 
 ---
 
+## Nivel 2: incrementalidad y modelo
+
+### D-14. Silver incremental: recalcular las llaves afectadas y aplicar con MERGE
+- **Contexto:** la segunda corrida debe procesar solo lo nuevo y dar el mismo resultado que una carga
+  completa, con cambios de CO desordenados, duplicados entre olas y borrados.
+- **Opciones:**
+  (a) MERGE del "ultimo evento del lote" con guarda `s.lsn > t.lsn`;
+  (b) guardar los cambios (eventos CO / registros MX) y, para cada transaccion tocada, recalcular su estado
+  vigente con todos sus cambios y aplicar el resultado con MERGE;
+  (c) reconstruir silver completo en cada corrida.
+- **Decision:** (b). (a) falla cuando un borrado llega antes que la creacion (no hay fila destino que
+  marcar y la creacion posterior, con lsn menor, reviviria la transaccion) y cuando cambian datos de
+  referencia. (c) es correcto pero su costo crece con la historia (en produccion ~2 M trx/dia).
+- **Como funciona:** lote = filas de bronze de archivos que no estan en `control.archivos_procesados_silver`
+  -> eventos unicos a `silver.co_eventos` (llave `trx_id, lsn`, MERGE insert-if-not-exists) y lineas a
+  `silver.mx_registros` (`_archivo, _hash_linea`) -> estado vigente de las llaves del lote con todos sus
+  cambios -> calidad -> `MERGE` a `silver.transacciones`: actualiza, inserta, o **borra** si la version
+  nueva cae en cuarentena; guarda `s.orden_cambio >= t.orden_cambio` como defensa.
+- **Reproceso total** (sobrescribe): primera corrida, catalogo nuevo (cambian lineas/limites/comisiones de
+  transacciones ya cargadas) o `--reproceso-total`.
+- **Comercios tardios:** si llegan snapshots nuevos del CRM, las filas con `comercio_en_crm = false` cuyo
+  comercio ya aparece se corrigen (MERGE) y se les quita la advertencia.
+- **Que no resuelve:** un archivo re-entregado con el mismo nombre y contenido distinto (D-05); cambios de
+  catalogo con vigencia historica (D-09); el costo de `co_eventos` crece con la historia (en Databricks:
+  liquid clustering por `trx_id` y retencion/compactacion).
+
+### D-15. Gold por fechas afectadas
+Silver entrega las fechas de negocio de las transacciones recalculadas (fecha anterior y nueva). Solo esas
+fechas se reescriben en `gold.ventas_diarias` y `gold.fact_transacciones` con `replaceWhere` (atomico: la
+fecha nunca queda a medio escribir). Dimensiones, `ventas_mensual` y `completitud_carga` son pequenas y se
+reconstruyen. Ejemplo real: la ola 2 trae 45 eventos sobre 43 transacciones de junio; se recalculan esas
+fechas de junio, no el mes completo.
+
+### D-16. Modelo estrella (detalle en `docs/modelo_dimensional.md`)
+Hecho `gold.fact_transacciones` con grano = transaccion en su estado vigente, llave `transaccion_id`;
+dimensiones fecha, pais, comercio (llave duradera `pais-comercio_id`, miembros inferidos), producto (con
+la linea corporativa) y canal homologado. Se incluyen transacciones no oficiales con banderas
+(`es_oficial`, `es_efectiva`) para que Riesgo vea reversos, rechazos y pruebas.
+
+### D-17. Pruebas
+- Unitarias (`tests/test_normalizar.py`, `tests/test_transacciones.py`): parseo de montos/fechas/zonas,
+  homologacion, estado vigente CO (orden por lsn, duplicados, tombstones, borrados) y MX (BOM, TRL,
+  FECHA_ACT, SKU por vigencia), normalizacion del CRM.
+- Integracion (`tests/test_incremental.py`): landing sintetica de 2 olas con cada caso borde del perfilado;
+  ola_1 -> ola_2 en corridas separadas vs ambas en una sola corrida: silver y gold identicos fila a fila,
+  mas el resultado esperado de cada caso.
+- Idempotencia (`tests/test_idempotencia.py`): re-ejecutar ola_2 y forzar reproceso total no cambian nada.
+- Sobre datos reales: `scripts/verificar_incremental.py` -> `resultados/verificacion_incremental.csv`.
+
+## Respuestas a las preguntas de criterio (Nivel 2)
+
+**1. ¿Por que ese mecanismo de incrementalidad y que no resuelve?**
+Dos niveles. Bronze: por archivo (`control.archivos_ingestados`), porque la landing entrega archivos
+inmutables con nombre unico y es el equivalente local de Auto Loader. Silver: por llave afectada (D-14),
+porque el estado vigente depende de todos los cambios de una transaccion y estos llegan desordenados y
+repartidos entre olas; recalcular solo las llaves tocadas da el mismo resultado que la carga completa sin
+recorrer la historia. No resuelve: archivos re-entregados con el mismo nombre, cambios de catalogo
+retroactivos sin vigencia, ni un retroceso del LSN (re-snapshot de Debezium) que requiere reproceso total.
+
+**2. ¿Que campo usas para ordenar los cambios de Colombia y por que no otro?**
+`source.lsn`: posicion del commit en el WAL de PostgreSQL, unica y monotona para la base origen.
+`kafka_ts` mide la llegada a Kafka (reintentos y particiones la desordenan: 237 trx con orden distinto,
+173 con estado final equivocado); `offset` solo ordena dentro de una particion; `updated_at` tiene
+resolucion de segundo y empata dentro de una transaccion de la base (128 casos).
+
+**3. ¿Que reglas bloquean la publicacion y cuales no? ¿Quien deberia decidirlo?**
+Bloquea: el umbral de cuarentena por fuente y corrida (> 2 % de lo leido **y** al menos 20 registros):
+indica un cambio de formato o una falla de origen, y publicar cifras con un hueco grande es peor que
+publicar tarde. El minimo de registros evita que un solo registro malo en un lote pequeno detenga la
+publicacion (lo descubrieron las pruebas: 1 de 8 lineas = 12,5 %). Lo bloqueado no se pierde: las fechas
+que silver cambio quedan en `control.gold_pendiente` y la siguiente corrida exitosa las publica
+(`tests/test_bloqueo.py`). No bloquean:
+registros individuales ilegibles (cuarentena), pruebas, fuera de limites, borrados (excluidos de lo
+oficial pero medidos) y el archivo con TRL que no cuadra (se publica marcado como incompleto, D-07).
+El umbral y la severidad de cada regla los decide el **dueno del dato de negocio** (Finanzas para cifras
+oficiales) con Gobierno de Datos; ingenieria propone y opera. Por eso viven en `conf/reglas_calidad.yaml`
+y no en el codigo.
+
+**4. ¿Cual es el grano de tu hecho y que preguntas no puede responder tu modelo?**
+Una fila por transaccion en su estado vigente. No responde: la historia de estados ni el tiempo hasta un
+reverso, los reversos por fecha en que ocurrieron (cuentan en la fecha original), totales en una sola
+moneda, atributos del comercio al momento de la transaccion (Nivel 3) ni detalle de clientes (datos
+hasheados). Detalle en `docs/modelo_dimensional.md`.
+
+## Nivel 3: historia, correcciones tardias, idempotencia y observabilidad
+
+### D-18. SCD2 de comercios con llave duradera en el hecho
+- **Contexto:** Comercial necesita analizar con los atributos que tenia el comercio cuando transacciono y con
+  los actuales. El CRM llega como foto semanal con ~1.000 comercios por semana con cambios solo de formato.
+- **Opciones:** (a) guardar `comercio_sk` de la version vigente en el hecho al cargarlo; (b) guardar la llave
+  duradera `comercio_key` y resolver la version al consultar (`gold.v_fact_comercio`, join por rango de vigencia).
+- **Decision:** (b). Un cambio del CRM con vigencia retroactiva (`actualizado_en` a mitad de la semana
+  anterior) obligaria en (a) a reescribir transacciones ya publicadas en cada snapshot. Con (b) el hecho no
+  se toca y la dimension (pequena) se reconstruye completa y determinista en cada corrida.
+- **Deteccion de cambios:** hash de `nombre_comercial, documento_tributario, segmento, ciudad, region, estado,
+  plan_comision` sobre texto normalizado (mayusculas, sin tildes ni puntuacion, alias de ciudad, NIT sin DV).
+  Nueva version solo si el hash cambia respecto al snapshot anterior del comercio. `fecha_afiliacion` es tipo 1.
+- **Vigencia:** primera version desde 1900-01-01 (el primer estado conocido aplica hacia atras); siguientes
+  desde `actualizado_en` cuando cae entre los dos snapshots (100 % de los cambios reales en los datos), si no
+  desde la fecha del snapshot. `vigente_hasta` exclusivo; `es_actual`.
+- **Consecuencias:** el join por rango cuesta en consultas grandes (en Databricks se puede materializar
+  `comercio_sk` en una tabla derivada por mes cerrado). Un comercio que desaparece de la foto no se cierra
+  (no ocurre en los datos; se reportaria como alerta).
+
+### D-19. Correcciones tardias (R3.2)
+Silver informa las fechas de negocio de cada transaccion recalculada (la anterior y la nueva). Gold
+reescribe solo esas fechas con `replaceWhere`. Las fechas quedan en `control.gold_pendiente` hasta que gold
+termina, asi un bloqueo o una falla no deja cambios sin publicar. Cuando una fecha ya publicada cambia, la
+alerta `CIFRAS_PUBLICADAS_CAMBIARON` le dice a Finanzas cuantas transacciones y cuanto valor se movio por
+dia y pais.
+
+### D-20. Idempotencia (R3.3)
+Tres mecanismos: bronze registra cada archivo (re-ejecutar no lo vuelve a cargar y, si una corrida murio a
+mitad, borra las filas del archivo antes de anexar); silver procesa archivos pendientes y los cambios se
+insertan solo si su llave no existe (`trx_id, lsn` / `archivo, linea`); el estado vigente se recalcula desde
+todos los cambios, asi que aplicarlo dos veces da lo mismo. Prueba: `tests/test_idempotencia.py`
+(re-ejecutar ola_2 y forzar reproceso total no cambian ninguna tabla).
+
+### D-21. Observabilidad y alertas (R3.4)
+`control.bitacora_corridas` registra por corrida y paso (y por fuente en bronze y silver) filas leidas,
+escritas y en cuarentena, inicio, fin, duracion y estado; se exporta a `resultados/bitacora_corridas.csv`.
+Las alertas se declaran en `conf/alertas.yaml` y se evaluan al final de cada corrida (`control.alertas`,
+`resultados/alertas.csv`):
+
+| Alerta | Que detecta | A quien | Umbral |
+|---|---|---|---|
+| CORRIDA_FALLIDA | Error en cualquier paso | Ingenieria de guardia (PagerDuty) | Siempre |
+| CORRIDA_BLOQUEADA_CALIDAD | Cuarentena sobre el umbral de publicacion | Ingenieria de guardia | > 2 % y >= 20 registros |
+| DIA_INCOMPLETO | Registro de control que no cuadra | Finanzas + equipo Plataforma MX | Cualquier diferencia |
+| CIFRAS_PUBLICADAS_CAMBIARON | Correcciones tardias sobre fechas ya publicadas | Finanzas | >= 1 trx efectiva por dia/pais |
+| CAIDA_VOLUMEN | Dia muy por debajo del mismo dia de la semana | Operaciones y Riesgo | caida >= 20 % (con >= 3 dias de referencia) |
+| CUARENTENA_ELEVADA | Cuarentena anormal sin llegar a bloquear | Ingenieria | > 0,5 % de lo leido |
+| DURACION_ANOMALA | Corrida mucho mas lenta (volumen, cluster) | Ingenieria | > 2x la mediana |
+
+Criterio: alertar a quien puede actuar. Finanzas no recibe fallas tecnicas; ingenieria no recibe cada
+correccion tardia. Con los datos reales (`resultados/alertas.csv`): `CAIDA_VOLUMEN` marca CO 07/07 (-22,7 %,
+falla de la tarde) y MX 07/22 (-31,4 %, archivo truncado); `DIA_INCOMPLETO` avisa a Finanzas y a Plataforma
+MX del 22/07 (793 filas esperadas, 570 recibidas); y la ola 2 dispara `CIFRAS_PUBLICADAS_CAMBIARON` con los
+9 dias de junio (CO, 22 al 30) que cambiaron por reversos y aprobaciones tardias: -10 efectivas, +25
+reversadas y -3.687.000,00 COP de valor. En la ola 1, `CAIDA_VOLUMEN` tambien marco CO
+23/06 (-21,1 %) con solo cuatro martes de referencia; con el mes completo el dia queda por debajo del umbral,
+por eso la alerta exige un minimo de dias de referencia y el umbral es configurable.
+
+## Respuestas a las preguntas de criterio (Nivel 3)
+
+**1. ¿Por que tu SCD2 no genera versiones falsas? ¿Que columnas participan?**
+Porque compara un hash de las columnas de negocio NORMALIZADAS entre snapshots consecutivos del mismo
+comercio: alias de ciudad (`Bogota`/`Bogota D.C.`/`bogota dc`, `CDMX`/`Cd. de Mexico`), NIT con y sin digito
+de verificacion, mayusculas, tildes, puntos y espacios no cambian el hash. Participan `nombre_comercial,
+documento_tributario, segmento, ciudad, region, estado, plan_comision`; `fecha_afiliacion` no (es inmutable y
+viene en tres formatos) y `actualizado_en` tampoco (se usa solo para la vigencia). Resultado con los datos
+reales (`resultados/scd2_resumen.csv`, `scd2_diagnostico.csv`): 1.965 comercios, 177 con cambios reales y
+2.176 versiones; comparando valores crudos habrian salido 6.569 versiones, es decir **4.393 versiones falsas
+evitadas** (67 %). Efecto en el analisis (`consultas_sql/r3_1_segmento_historico_vs_actual.csv`): en julio, 160
+transacciones de CO eran de comercios que entonces eran Minimercado; con atributos actuales ese segmento
+pierde 264.908,50 COP de ingreso.
+
+**2. Llega un reverso de hace nueve dias. ¿Que recalcula tu pipeline exactamente?**
+(1) Bronze carga solo el archivo nuevo. (2) Silver inserta el evento en `co_eventos` y recalcula el estado
+vigente SOLO de esa transaccion (con todos sus eventos, ordenados por `lsn`); el MERGE actualiza esa fila a
+REVERSADA, que conserva su fecha de negocio original (hace nueve dias). (3) La fecha afectada (esa, y la
+nueva si cambiara) se anota en `control.gold_pendiente`. (4) Gold reescribe con `replaceWhere` esa fecha en
+`ventas_diarias` y `fact_transacciones`; `ventas_mensual` se reconstruye (es pequena). (5) Se dispara
+`CIFRAS_PUBLICADAS_CAMBIARON` con el cambio (-1 efectiva, +1 reversada, valor). Nada mas se recalcula.
+
+**3. ¿Que haria tu pipeline si un comercio aparece en transacciones antes que en el CRM?**
+La transaccion no se descarta ni va a cuarentena: entra a silver con `comercio_en_crm = false` y la
+advertencia `TRX_COMERCIO_SIN_CRM`, y en gold el comercio es un miembro inferido (`es_inferido`,
+"NO IDENTIFICADO EN CRM") para que el hecho no pierda la llave. Cuando llega el snapshot que lo trae, la
+siguiente corrida reconstruye la dimension (la primera version vale desde 1900-01-01, asi que cubre las
+transacciones anteriores al snapshot) y corrige la bandera en silver (en los datos reales: 44 transacciones
+en la ola 2, p. ej. `10000004`, afiliado el 21/07 y en el CRM desde el 27/07).
+
 ## Respuestas a las preguntas de criterio (Nivel 1)
 
 **1. ¿Que problema de calidad tiene mas impacto en las cifras de Finanzas y como lo cuantificaste?**
@@ -142,6 +315,15 @@ hace anos. Candidatos a gestion comercial (inactividad) o a revisar si el estado
   coordina un pipeline completo. Correccion: candado de corrida en `storage_root` (local); en Databricks el
   Job se configura con `max_concurrent_runs = 1`. Ademas, si la bitacora falla al guardar, ya no oculta el
   error original.
+- **Cambios de silver que no llegaban a gold.** Con silver incremental, si una corrida se bloqueaba (umbral)
+  o fallaba despues del MERGE de silver y antes de gold, esas fechas no se volvian a recalcular (los archivos
+  ya estaban procesados). Correccion: `control.gold_pendiente` acumula las fechas afectadas y solo se limpia
+  cuando gold termina. Prueba: `tests/test_bloqueo.py`.
+- **Umbral ruidoso en lotes pequenos.** La primera ejecucion de pytest bloqueo todas las corridas de la
+  landing sintetica (1 registro de 8 = 12,5 %). Se agrego `cuarentena_min_registros`.
+- **Alerta de cifras publicadas que no veia todos los cambios.** Solo comparaba transacciones efectivas: un
+  reverso tardio y una aprobacion tardia el mismo dia se compensaban y el reverso no se avisaba (la alerta
+  mostraba 22 reversos de los 25 que trae la ola 2). Ahora cuenta cambios en efectivas, reversadas o valor.
 
 ## Supuestos
 - S-01. La landing de cada ola contiene solo lo que llego en su ventana; los archivos no se modifican despues de llegar.

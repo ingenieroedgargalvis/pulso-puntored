@@ -35,7 +35,7 @@ Severidad: **B** = bloquea publicacion, **Q** = cuarentena del registro, **A** =
 | C2 | `comision` nula | 301 eventos / 251 trx (213 efectivas) | Imputar desde el catalogo con `comision_imputada=true`. Justificacion: en todos los eventos con comision de productos del catalogo (CO y MX), la comision coincide al 100 % con la regla del catalogo (fija o % del valor). Impacto 242.992 COP | A |
 | C3 | `valor = 0` | 1.828 eventos, todos `CB-CSA` (consulta de saldo) | No es error: el catalogo define limites 0–0 y comision fija 150 | — |
 | C4 | Actualizacion sin evento de creacion | 3 trx (ola_2, archivos 27/07 y 31/07) | Se acepta: `after` trae la fila completa | A |
-| C5 | Comercios sin ningun registro en el CRM | 10 comercios reales (+3 de prueba) | Se conserva la trx; comercio a miembro "no identificado" de la dimension | A |
+| C5 | Comercios sin ningun registro en el CRM | 10 comercios reales (+3 de prueba); 534 trx (0,66 % de las trx CO) | Se conserva la trx; comercio a miembro "no identificado" de la dimension | A |
 | C6 | `fecha_trx` en hora local: validado, `fecha_trx = created_at(UTC) - 5h` en el 100 % | — | Fecha de negocio = `fecha_trx`. Usar la fecha UTC cambiaria el dia del 19,3 % de los eventos | — |
 | C7 | Datos personales: `documento_cliente` (26,8 % no nulo) y `referencia` | — | Solo en bronze; en silver se enmascaran (hash) | — |
 | C8 | Transacciones que terminan en `PENDIENTE` | 85 trx | No son efectivas; se reportan como pendientes | — |
@@ -52,7 +52,7 @@ Severidad: **B** = bloquea publicacion, **Q** = cuarentena del registro, **A** =
 | M6 | Comercio de prueba `MX-999999` | 164 filas; 150 efectivas; 45.195,50 MXN | Excluir (lista en config) | A |
 | M7 | `MONTO` nulo | 48 filas (40 efectivas) | Cuarentena: sin monto no hay valor ni limite verificable | Q |
 | M8 | SKU `400203` mapea a 2 productos del catalogo (`MX-400203` activo y `MX-400203-OLD` vigente hasta 2025-02-28) | 3.659 filas | Resolver por vigencia a la fecha de la trx → `MX-400203` | N |
-| M9 | Comercios sin registro en CRM: `4130`, `4196`, `4294` | 230 filas (incluye `999999`) | Miembro "no identificado" | A |
+| M9 | Comercios sin registro en CRM: `4130`, `4196`, `4294` | 66 trx (0,13 %); 230 filas si se cuenta `999999` | Miembro "no identificado" | A |
 | M10 | Cada archivo contiene solo operaciones de su dia; `CANCELADA` el mismo dia (371) o al dia siguiente (58). No hay cambios de estado entre archivos | — | Estado vigente = ultima fila por `ID_OPERACION` (`FECHA_ACT`, luego archivo) | — |
 
 ### Catalogos
@@ -66,7 +66,7 @@ Severidad: **B** = bloquea publicacion, **Q** = cuarentena del registro, **A** =
 | # | Hallazgo | Magnitud | Decision |
 |---|----------|----------|----------|
 | R1 | Filas duplicadas identicas dentro del snapshot | 13–26 por snapshot | Deduplicar |
-| R2 | Ruido de formato que **no** es cambio de negocio: `fecha_afiliacion` en 3 formatos; ciudad con mayusculas y alias (`Bogota`/`Bogota D.C.`, `CDMX`/`Cd. de Mexico`/`Ciudad de Mexico`, `Gdl`, `Mty`, `B/quilla`, `Villavo`...); NIT con y sin digito de verificacion (244 casos); espacios en nombre | ~1.050–1.110 comercios por semana cambian "en crudo"; 284 comercios oscilan A→B→A en ciudad | Normalizar + diccionario de alias de ciudad antes de comparar. Sin esto el SCD2 crea ~1.000 versiones falsas por semana |
+| R2 | (Resultado del SCD2: 6.569 versiones comparando valores crudos vs 2.176 normalizando = 4.393 versiones falsas evitadas.) Ruido de formato que **no** es cambio de negocio: `fecha_afiliacion` en 3 formatos; ciudad con mayusculas y alias (`Bogota`/`Bogota D.C.`, `CDMX`/`Cd. de Mexico`/`Ciudad de Mexico`, `Gdl`, `Mty`, `B/quilla`, `Villavo`...); NIT con y sin digito de verificacion (244 casos); espacios en nombre | ~1.050–1.110 comercios por semana cambian "en crudo"; 284 comercios oscilan A→B→A en ciudad | Normalizar + diccionario de alias de ciudad antes de comparar. Sin esto el SCD2 crea ~1.000 versiones falsas por semana |
 | R3 | Cambios reales de negocio | 163 cambios en 8 comparaciones semanales: estado (ACTIVO→INACTIVO 42, ACTIVO→SUSPENDIDO 16, SUSPENDIDO→ACTIVO 8), plan (32), segmento (~35), region (~16) | Columnas que disparan nueva version SCD2 (ciudad solo tras normalizar alias) |
 | R4 | `actualizado_en` es consistente con los cambios reales: cambia en los 163 cambios de R3, nunca cambia sin ellos (15.267 pares) y siempre cae entre los dos snapshots | — | Se usa como `vigente_desde` (mas preciso que la fecha del snapshot). Si faltara, se usa la fecha del snapshot. La deteccion de cambios igual se hace por columnas normalizadas |
 | R5 | No hay comercios de prueba identificables en el CRM | — | Lista de comercios de prueba en config (C1, M6) |
