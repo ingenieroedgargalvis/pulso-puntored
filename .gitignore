@@ -10,3 +10,15 @@ derby.log
 __pycache__/
 .pytest_cache/
 .venv/
+# Terraform: estado y variables reales nunca van a Git (el .terraform.lock.hcl si)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+# Empaquetado (wheel) y estado local del bundle
+dist/
+build/
+*.egg-info/
+.databricks/

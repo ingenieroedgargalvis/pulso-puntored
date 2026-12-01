@@ -1,0 +1,26 @@
+# Empaquetado del pipeline como wheel para Databricks (python_wheel_task en computo serverless).
+# En Docker no se instala: se usa PYTHONPATH=/work/src y conf/ del repositorio.
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pulso"
+version = "0.3.0"
+description = "Proyecto Pulso: lakehouse transaccional CO-MX (bronze -> silver -> gold)"
+requires-python = ">=3.9"
+# pyspark y delta NO se declaran: los provee el runtime de Databricks (y la imagen Docker en local).
+dependencies = ["pyyaml>=6.0"]
+
+[project.scripts]
+pulso = "pulso.run:cli"
+
+[tool.setuptools]
+# conf/ (fuera de src) se empaqueta como pulso.conf: una sola copia de la configuracion.
+package-dir = { "" = "src", "pulso.conf" = "conf" }
+packages = ["pulso", "pulso.conf"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+pulso = ["sql/*.sql"]
+"pulso.conf" = ["*.yaml"]

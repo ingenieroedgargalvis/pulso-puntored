@@ -1,0 +1,7 @@
+# Copiar a terraform.tfvars (ignorado por Git) y completar.
+workspace_url    = "https://dbc-xxxxxxxx-xxxx.cloud.databricks.com"
+perfil_workspace = "pulso-ws"
+# perfil_aws     = "default"
+region           = "us-east-1"
+prefijo          = "pulso-v2"
+prefijo_catalogo = "pulso"

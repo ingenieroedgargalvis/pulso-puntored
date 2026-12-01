@@ -28,11 +28,14 @@ ORIGEN = Path(__file__).resolve().parents[1]
 LISTA_BLANCA = [
     ".gitignore", ".gitattributes", "README.md", "DECISIONES.md", "HALLAZGOS_CALIDAD.md", "DISENO.md",
     "USO_DE_IA.md", "PLAN.md", "requirements.txt", "pytest.ini", "docker-compose.yml",
+    "pyproject.toml", "databricks.yml",
     "docker/*", "conf/*", "src/*", "tests/*", "scripts/*", "docs/*", "resultados/*",
+    "infra/*",
 ]
 PROHIBIDOS = [
     "dataset_pulso_ESENCIAL-2026/*", "*.zip", "*.pdf", "pdf.txt", "*.log", "data/*", "spark-warehouse/*",
     "metastore_db/*", "*__pycache__*", "*.pyc", ".pytest_cache/*", ".venv/*",
+    "*.tfstate", "*.tfstate.*", "*.tfvars", "*.tfplan", "*/.terraform/*", "dist/*", "build/*", ".databricks/*",
 ]
 TAMANO_MAXIMO = 2_000_000          # bytes: los CSV de resultados pesan KB; algo de MB seria un dato crudo
 

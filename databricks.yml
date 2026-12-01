@@ -1,0 +1,61 @@
+# Declarative Automation Bundle (antes Databricks Asset Bundles) del Proyecto Pulso.
+# La infraestructura (workspace, bucket, credencial, catalogos, volumenes) la crea infra/terraform;
+# el bundle construye el wheel del paquete pulso (src/ + conf/) y despliega el Job.
+#
+#   databricks bundle validate
+#   databricks bundle deploy
+#   databricks bundle run pulso_pipeline
+bundle:
+  name: pulso
+
+artifacts:
+  pulso_whl:
+    type: whl
+    path: .
+    build: python -m pip wheel . --no-deps -w dist
+
+sync:
+  # Ademas de lo que ya excluye .gitignore (dataset, data/, dist/, estado de Terraform):
+  exclude:
+    - resultados/**
+    - docs/**
+    - notas/**
+    - infra/**
+    - tests/**
+    - docker/**
+
+resources:
+  jobs:
+    pulso_pipeline:
+      name: pulso-pipeline
+      description: "Medallion bronze -> silver -> gold de Pulso (mismo pulso.run que en Docker, conf/databricks.yaml)"
+      max_concurrent_runs: 1          # reemplaza el candado local
+      timeout_seconds: 5400
+      tasks:
+        - task_key: pipeline
+          python_wheel_task:
+            package_name: pulso
+            entry_point: pulso
+            parameters:
+              - --todas                # primera carga: ola_1 y luego ola_2, una corrida por ola
+              - --entorno
+              - databricks
+          environment_key: pulso
+      environments:
+        - environment_key: pulso
+          spec:
+            environment_version: "2"
+            dependencies:
+              - ./dist/*.whl
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-ebab9f1b-82a8.cloud.databricks.com
+      profile: pulso-ws
+      # El wheel se sube a un volumen de Unity Catalog y no a /Workspace (la lectura de archivos del
+      # workspace desde serverless fallo con Errno 5 de forma intermitente).
+      # mode: development exige una ruta por usuario.
+      artifact_path: /Volumes/pulso_control/pulso/artefactos/${workspace.current_user.short_name}

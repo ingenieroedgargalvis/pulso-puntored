@@ -1,21 +1,26 @@
-# Databricks sobre AWS. Mismo codigo, distinta configuracion.
+# Databricks sobre AWS (workspace serverless pulso-puntored, us-east-1). Mismo codigo, distinta configuracion.
+# Valores generados por infra/terraform/02_datos (terraform output conf_databricks_yaml).
 entorno: databricks
 
 landing:
-  raiz: s3://ptr-datalake-landing-prd          # ajustar al bucket de la cuenta de prueba
+  # Volumen externo sobre s3://pulso-v2-lakehouse-661129471852/landing/
+  raiz: /Volumes/pulso_bronze/pulso/landing
   plantilla: "{raiz}/{ola}/landing"            # en produccion seria "{raiz}" (una sola landing)
 
-storage_root: null                              # tablas administradas por Unity Catalog
+storage_root: null                              # tablas administradas por Unity Catalog (uc/<capa> del bucket)
 esquemas:                                       # un catalogo por capa (regla de la casa)
-  bronze: ptr_bronze.pulso
-  silver: ptr_silver.pulso
-  gold: ptr_gold.pulso
-  control: ptr_control.pulso
+  bronze: pulso_bronze.pulso
+  silver: pulso_silver.pulso
+  gold: pulso_gold.pulso
+  control: pulso_control.pulso
 
-resultados_dir: /Volumes/ptr_gold/pulso/resultados
+resultados_dir: /Volumes/pulso_gold/pulso/resultados
 
 spark:
-  master: null                                  # la sesion la entrega el cluster/job
+  master: null                                  # la sesion la entrega el computo serverless
   conf:
     spark.sql.session.timeZone: "UTC"
     spark.sql.legacy.timeParserPolicy: "CORRECTED"
+    # Serverless trae ANSI activado: un cast invalido fallaria en vez de dar NULL, y las reglas de calidad
+    # dependen de ese NULL para mandar el registro a cuarentena. Mismo comportamiento que Spark 3.5 local.
+    spark.sql.ansi.enabled: "false"

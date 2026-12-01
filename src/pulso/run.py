@@ -18,7 +18,7 @@ from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
 from pulso import alertas, bronze, config, exportar, gold, modelo, silver
-from pulso.spark import obtener_spark
+from pulso.spark import limpiar_cache, obtener_spark
 from pulso.tablas import Catalogo
 
 log = logging.getLogger("pulso")
@@ -134,7 +134,7 @@ def procesar(cat: Catalogo, olas: list, exportar_resultados: bool = True, forzar
     bit = Bitacora(cat, id_corrida, etiqueta)
     log.info("=== corrida %s ===", id_corrida)
     t0 = time.time()
-    cat.spark.catalog.clearCache()   # cada corrida parte sin DataFrames cacheados de la anterior
+    limpiar_cache(cat.spark)   # cada corrida parte sin DataFrames cacheados de la anterior
     ev = alertas.Evaluador(cat, id_corrida)
     try:
         for ola in olas:
@@ -210,11 +210,10 @@ def _bitacora_silver_por_fuente(cat: Catalogo, bit: "Bitacora", id_corrida: str,
 
 
 def olas_disponibles(cat: Catalogo) -> list:
-    jvm = cat.spark.sparkContext._jvm
-    raiz = jvm.org.apache.hadoop.fs.Path(cat.cfg.landing_raiz)
-    fs = raiz.getFileSystem(cat.spark.sparkContext._jsc.hadoopConfiguration())
-    return sorted(s.getPath().getName() for s in fs.listStatus(raiz)
-                  if s.isDirectory() and s.getPath().getName().startswith("ola_"))
+    """Carpetas ola_* de la landing (disco local o volumen /Volumes; sin JVM, ver archivos.py)."""
+    import os
+    raiz = cat.cfg.landing_raiz
+    return sorted(d for d in os.listdir(raiz) if d.startswith("ola_") and os.path.isdir(os.path.join(raiz, d)))
 
 
 def ejecutar(cfg, olas=None, carga_completa=False, exportar_resultados=True, forzar_total=False, spark=None) -> list:
@@ -255,6 +254,14 @@ def main(argv=None) -> int:
         log.error("CORRIDA BLOQUEADA: %s", e)
         return 2
     return 0
+
+
+def cli() -> None:
+    """Entry point del wheel (python_wheel_task de Databricks). Un codigo distinto de 0 (2 = corrida
+    bloqueada por calidad) marca la tarea como fallida; con 0 no se llama a sys.exit."""
+    codigo = main()
+    if codigo:
+        raise SystemExit(codigo)
 
 
 if __name__ == "__main__":

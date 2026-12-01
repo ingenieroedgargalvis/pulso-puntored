@@ -24,6 +24,7 @@ from pyspark.sql import DataFrame
 from pyspark.sql import functions as F
 
 from pulso.config import Config
+from pulso.spark import cachear
 
 
 @dataclass
@@ -47,7 +48,7 @@ def aplicar(df: DataFrame, etapa: str, cfg: Config, agrupar_por: str = None) -> 
     reglas = reglas_de(cfg, etapa)
     for r in reglas:
         df = df.withColumn(f"_r_{r['id']}", F.coalesce(F.expr(r["condicion"]).cast("boolean"), F.lit(False)))
-    df = df.cache()
+    df = cachear(df)   # evita recalcular las reglas entre el conteo y la separacion validos/cuarentena
 
     conteos = []
     if reglas:

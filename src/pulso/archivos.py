@@ -1,4 +1,9 @@
-"""Listado de archivos de la landing usando el FileSystem de Hadoop (funciona igual en disco local y en S3)."""
+"""Listado de archivos de la landing con las API de archivos de Python.
+
+Funciona igual en disco local (Docker) y en Databricks sobre volumenes de Unity Catalog (/Volumes/...).
+No usa el FileSystem de Hadoop por la JVM: en computo serverless (Spark Connect) no hay sparkContext.
+"""
+import os
 from dataclasses import dataclass
 from typing import List
 
@@ -7,27 +12,26 @@ from pyspark.sql import SparkSession
 
 @dataclass(frozen=True)
 class Archivo:
-    ruta: str        # ruta completa tal como la entrega el FileSystem
+    ruta: str        # ruta completa para leer con Spark
     relativa: str    # ruta desde la carpeta de la fuente: identidad estable del archivo
     tamano: int
     modificado_ms: int
 
 
 def listar(spark: SparkSession, base: str, prefijo_fuente: str, sufijo: str) -> List[Archivo]:
-    """Archivos bajo <base>/<prefijo_fuente> que terminan en `sufijo`, ordenados por ruta."""
-    jvm = spark.sparkContext._jvm
-    hconf = spark.sparkContext._jsc.hadoopConfiguration()
-    raiz = jvm.org.apache.hadoop.fs.Path(f"{base.rstrip('/')}/{prefijo_fuente}")
-    fs = raiz.getFileSystem(hconf)
-    if not fs.exists(raiz):
+    """Archivos bajo <base>/<prefijo_fuente> que terminan en `sufijo`, ordenados por ruta relativa.
+    `spark` se conserva en la firma por compatibilidad con los llamadores."""
+    raiz = f"{base.rstrip('/')}/{prefijo_fuente}"
+    if not os.path.isdir(raiz):
         return []
-    it = fs.listFiles(raiz, True)
     out = []
-    while it.hasNext():
-        st = it.next()
-        ruta = st.getPath().toString()
-        if not ruta.endswith(sufijo):
-            continue
-        rel = ruta[ruta.index(prefijo_fuente):]
-        out.append(Archivo(ruta, rel, st.getLen(), st.getModificationTime()))
+    for carpeta, dirs, nombres in os.walk(raiz):
+        dirs.sort()
+        for nombre in nombres:
+            if not nombre.endswith(sufijo):
+                continue
+            ruta = os.path.join(carpeta, nombre).replace(os.sep, "/")
+            st = os.stat(ruta)
+            rel = ruta[ruta.index(prefijo_fuente):]
+            out.append(Archivo(ruta, rel, st.st_size, int(st.st_mtime * 1000)))
     return sorted(out, key=lambda a: a.relativa)

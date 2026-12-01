@@ -27,3 +27,4 @@ spark:
     spark.ui.enabled: "false"
     spark.driver.memory: "3g"
     spark.sql.legacy.timeParserPolicy: "CORRECTED"
+    spark.sql.ansi.enabled: "false"              # explicito: igual que en Databricks (ver databricks.yaml)

@@ -1,0 +1,5 @@
+# Copiar a terraform.tfvars (ignorado por Git) y completar.
+databricks_account_id = "00000000-0000-0000-0000-000000000000"
+perfil_cuenta         = "pulso-cuenta"
+nombre_workspace      = "pulso-puntored"
+region                = "us-east-1"

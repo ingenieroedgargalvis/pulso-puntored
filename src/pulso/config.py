@@ -7,7 +7,11 @@ from typing import Optional
 
 import yaml
 
-CONF_DIR_DEFAULT = Path(__file__).resolve().parents[2] / "conf"
+# Instalado como wheel (Databricks): conf/ viaja dentro del paquete como pulso/conf.
+# Desde el repositorio (Docker, pruebas): conf/ en la raiz del proyecto.
+_CONF_EMPAQUETADA = Path(__file__).resolve().parent / "conf"
+CONF_DIR_DEFAULT = (_CONF_EMPAQUETADA if (_CONF_EMPAQUETADA / "databricks.yaml").exists()
+                    else Path(__file__).resolve().parents[2] / "conf")
 
 
 @dataclass

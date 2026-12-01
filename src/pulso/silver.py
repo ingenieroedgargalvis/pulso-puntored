@@ -26,6 +26,7 @@ from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
 from pulso import calidad, catalogos, comercios, transacciones_co, transacciones_mx
+from pulso.spark import limpiar_cache
 from pulso.tablas import Catalogo
 
 log = logging.getLogger(__name__)
@@ -122,11 +123,11 @@ def _fechas(df: DataFrame) -> set:
 def construir(cat: Catalogo, id_corrida: str, ola: str, forzar_total: bool = False) -> ResumenSilver:
     """Limpia la cache de Spark al inicio y al final: con varias olas en la misma sesion, un DataFrame
     cacheado en la ola anterior puede reutilizarse en la siguiente con datos viejos (DECISIONES.md, incidencias)."""
-    cat.spark.catalog.clearCache()
+    limpiar_cache(cat.spark)
     try:
         return _construir(cat, id_corrida, ola, forzar_total)
     finally:
-        cat.spark.catalog.clearCache()
+        limpiar_cache(cat.spark)
 
 
 # ---------------------------------------------------------------------------------------------- construccion
