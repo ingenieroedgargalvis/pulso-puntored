@@ -157,7 +157,20 @@ descomprime aparte (ver Preparación).
 
 ## Llevarlo a Databricks
 Lo que cambia es `conf/databricks.yaml` (bucket S3, catálogos de Unity Catalog, Volume de resultados) y el
-lanzador (Job en lugar de `docker compose`). El detalle está en DECISIONES.md (D-02) y en DISENO.md.
+lanzador (Job en lugar de `docker compose`). El detalle está en DECISIONES.md (D-02, D-22) y en DISENO.md.
+
+Desplegado y probado en un workspace serverless de Databricks sobre AWS (us-east-1):
+1. Infraestructura con Terraform (`infra/terraform/`, ver su README): workspace, bucket S3, rol IAM, storage
+   credential, external location, catálogos `pulso_bronze|silver|gold|control` y volúmenes.
+2. Landing: `aws s3 sync` del dataset al volumen `/Volumes/pulso_bronze/pulso/landing`.
+3. Código y Job con un bundle (`databricks.yml`): construye el wheel (`pyproject.toml`) y crea el Job
+   serverless `pulso-pipeline`.
+   ```powershell
+   databricks bundle deploy
+   databricks bundle run pulso_pipeline
+   ```
+La corrida de las dos olas tarda ~6,5 min y da las mismas cifras y alertas que en Docker. Los CSV quedan en
+`/Volumes/pulso_gold/pulso/resultados`.
 
 ## Estado
 - [x] Nivel 1: bronze → silver → gold, hallazgos, consultas R1.5, exportes, README.

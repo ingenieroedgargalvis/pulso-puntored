@@ -233,6 +233,51 @@ reversadas y -3.687.000,00 COP de valor. En la ola 1, `CAIDA_VOLUMEN` tambien ma
 23/06 (-21,1 %) con solo cuatro martes de referencia; con el mes completo el dia queda por debajo del umbral,
 por eso la alerta exige un minimo de dias de referencia y el umbral es configurable.
 
+## Databricks sobre AWS
+
+### D-22. Infraestructura con Terraform, workspace serverless y aislamiento por modo ISOLATED
+- **Contexto:** se despliega en una cuenta de prueba de Databricks (us-east-1) que ya tiene otro workspace
+  del mismo ejercicio con su propio bucket y rol (`rol-databricks-pulso`). El entorno nuevo debe quedar
+  separado y reproducible.
+- **Opciones:** (a) crear todo a mano en las consolas; (b) Terraform; (c) Databricks Asset Bundles.
+  Tipo de workspace: clasico (VPC + NAT en AWS) o serverless.
+- **Decision:** (b) Terraform para la infraestructura (`infra/terraform/`, dos modulos: workspace con el
+  proveedor de cuenta y datos con el de workspace). Asset Bundles quedan para el Job y el codigo (fase
+  siguiente). Workspace **serverless**: sin VPC ni NAT, el computo se paga en DBU de los creditos.
+- **Aislamiento:** Unity Catalog admite un metastore por region, asi que ambos workspaces lo comparten. La
+  storage credential, la external location y los catalogos se crean en modo `ISOLATED` (solo el workspace
+  nuevo los ve) con nombres propios (`pulso-v2-*`, `pulso_*`); el bucket y el rol IAM son nuevos.
+- **Catalogos:** uno por capa (`pulso_bronze`, `pulso_silver`, `pulso_gold`, `pulso_control`) con
+  almacenamiento administrado en el bucket del proyecto (`uc/<capa>`), no en el almacenamiento por defecto
+  del workspace: los datos quedan en la cuenta de AWS del proyecto.
+- **Landing como volumen externo** (`/Volumes/pulso_bronze/pulso/landing` sobre `s3://<bucket>/landing/`)
+  en lugar de leer `s3://` directo: el computo serverless usa Spark Connect, sin `sparkContext` ni JVM, y
+  hoy `archivos.listar` y `run.olas_disponibles` listan con el FileSystem de Hadoop por la JVM. Sobre
+  `/Volumes` se puede listar con `os.walk`, que tambien funciona en local: el cambio de codigo es uno solo
+  para ambos entornos (hecho en `archivos.py` y `run.olas_disponibles`).
+- **Otras diferencias de serverless resueltas en codigo o configuracion:** `df.cache()` y
+  `spark.catalog.clearCache()` no estan permitidos (`spark.cachear` y `spark.limpiar_cache` los omiten
+  solo ante `NOT_SUPPORTED_WITH_SERVERLESS`; cambia el rendimiento, no el resultado); ANSI viene activado y haria fallar
+  los casts invalidos que hoy dan NULL y van a cuarentena, por eso `spark.sql.ansi.enabled: false` en ambos
+  entornos.
+- **Empaquetado como wheel.** El primer intento ejecutaba archivos sincronizados en `/Workspace`
+  (`spark_python_task`); serverless fallo de forma intermitente al leerlos (`OSError: [Errno 5]` en el script
+  y luego en `src/pulso/__init__.py`). Ahora el bundle construye un wheel (`pyproject.toml`: `src/pulso` +
+  SQL + `conf/` empaquetado como `pulso.conf`, una sola copia de la configuracion), lo sube al volumen
+  `pulso_control.pulso.artefactos` y el Job usa `python_wheel_task` con el entry point `pulso` (=
+  `pulso.run.main`). En Docker nada cambia: se sigue usando `PYTHONPATH=/work/src` y `conf/` del repositorio.
+- **Resultado de la primera corrida en Databricks** (`databricks bundle run pulso_pipeline`, `--todas`,
+  6,6 min de punta a punta: ola_1 185 s, ola_2 163 s): mismos archivos y filas por fuente en bronze que en
+  Docker (ola_1: 120/29/5/1/1/1 archivos; ola_2: 129/32/4), ola_2 en modo incremental, gold con 671 filas
+  diarias, 4 mensuales y 2.193 versiones de comercio, y las mismas alertas (`DIA_INCOMPLETO` MX 22/07,
+  `CIFRAS_PUBLICADAS_CAMBIARON` 9 dias / +25 reversadas / -3.687.000, `CAIDA_VOLUMEN` CO 23/06, CO 07/07 y
+  MX 22/07). Cambios de codigo necesarios: ninguno en la logica; solo listado de archivos, cache y empaquetado.
+  Los CSV exportados en `/Volumes/pulso_gold/pulso/resultados` son identicos (linea a linea, sin importar el
+  orden) a los de Docker en `gold_ventas_diarias`, `gold_ventas_mensual`, `completitud_carga`, `scd2_resumen`,
+  `scd2_diagnostico`, R1.5 b y R3.1.
+- **Consecuencias:** la configuracion es reproducible y se destruye con `terraform destroy`; el estado de
+  Terraform es local (en un equipo de produccion iria a un backend S3 con bloqueo en DynamoDB).
+
 ## Respuestas a las preguntas de criterio (Nivel 3)
 
 **1. ¿Por que tu SCD2 no genera versiones falsas? ¿Que columnas participan?**
