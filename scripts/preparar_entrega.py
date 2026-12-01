@@ -19,6 +19,7 @@ import fnmatch
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -78,11 +79,22 @@ def sanear(ruta: str, contenido: bytes) -> bytes:
     return "".join(limpias).encode("utf-8")
 
 
+def _quitar_solo_lectura(funcion, ruta, _info):
+    """En Windows Git deja .git/objects en solo lectura y rmtree falla con WinError 5: se quita el atributo
+    y se reintenta la operacion."""
+    os.chmod(ruta, stat.S_IWRITE)
+    funcion(ruta)
+
+
+def borrar_arbol(ruta: Path):
+    shutil.rmtree(ruta, onerror=_quitar_solo_lectura)
+
+
 def vaciar(destino: Path):
     for hijo in destino.iterdir():
         if hijo.name == ".git":
             continue
-        shutil.rmtree(hijo) if hijo.is_dir() else hijo.unlink()
+        borrar_arbol(hijo) if hijo.is_dir() else hijo.unlink()
 
 
 def escribir_arbol(commit: str, destino: Path) -> int:
@@ -133,7 +145,7 @@ def main():
                          + "\n  ".join(pendientes[:20]))
 
     if destino.exists():
-        shutil.rmtree(destino)
+        borrar_arbol(destino)
     destino.mkdir(parents=True)
     git("init", "-b", "main", cwd=destino)
 
